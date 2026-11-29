@@ -412,3 +412,33 @@ finishes as long as it finishes before the next time `mmFrame()` is called.
 Note that, in this case, the actual frequency of the timer is variable and it's
 setup in other parts of the code. We won't get to that here because it's not
 relevant for the handling of interrupts themselves.
+
+## 8. Potential issues related to interrupts
+
+Interrupt handlers let you do many interesting things, but they can also cause
+bugs that are hard to debug:
+
+- Crash screen with message "Using TLS outside of a thread". If you use
+  functions like `printf()`, `fopen()`, `malloc()`, or anything that uses
+  `errno`, you will get this error message. The reason is that the interrupt
+  handler context isn't a thread context, and it doesn't have access to
+  thread-local storage (TLS). There is no fix for this problem, you will need to
+  reorganize your code so that your interrupt handler doesn't use the functions.
+  In the past it was possible to use them from interrupt handlers, but this
+  could cause memory corruption or hangs.
+
+- Functions like `cothread_yield()` don't work. An interrupt handler isn't a
+  thread, it doesn't have a regular CPU context, and it can't yield.
+
+- There's a stack overflow. This is particularly easy if you use nested
+  interrupts, but it can also happen without them. There are stack corruption
+  checks in libnds, but they are only enabled in debug builds of libnds. Use it
+  by adding `LIBS := -lnds9d` to your Makefile (instead of -`lnds9`), and you
+  will get error messages like "IRQ stack overflow" or "IRQ stack underflow".
+  Normally they are caused by bugs in the application, but you're also allowed
+  to set the size of the stack for IRQs by adding this to your makefile:
+
+  ```
+  LDFLAGS += -Wl,--defsym,__irq_stack_size=256
+  LDFLAGS += -Wl,--defsym,__irq_user_stack_size=512
+  ```
