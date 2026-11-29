@@ -190,12 +190,16 @@ copy.
 ITCM can't be remapped, but the 32 KB of ITCM are mirrored from 0x0000000 to
 0x2000000. It's a good idea to leave the region at 0x0000000 inaccessible so
 that any NULL pointer that is dereferenced causes a data abort. That's why
-libnds sets up the MPU so that ITCM is accessed at address 0x1000000. It
-traps NULL pointer dereferences and it makes ITCM addresses more recognizable.
+libnds sets up the MPU so that ITCM is accessed at address 0x1FF0000. It traps
+NULL pointer dereferences, and it leaves a gap between ITCM and main RAM so that
+the MPU can catch ITCM overflows and main RAM underflows. Being close to main
+RAM means that functions in ITCM can be called with regular function calls (like
+main RAM functions) instead of doing long calls.
 
 However, it's important to have the option for the CPU to access ITCM at address
 0x0000000 because users are allowed to setup a custom exception handler there.
-Access to this region is enabled if you call `setVectorBase()`.
+Read-only access to this region is enabled if you call `setVectorBase()` (but
+you can only copy data to it using the regular ITCM base address at 0x1FF0000).
 
 ### 6. ARM7 WRAM and Shared WRAM
 
