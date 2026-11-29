@@ -201,10 +201,7 @@ NotTWL:
     sub     r2, sp, #256
     bic     r2, r2, #(8-1)  // Align to 8 bytes
 
-    // When the sheduler returns, call __libnds_exit
-    ldr     lr, =__libnds_exit
-
-    // Start thread scheduler
+    // Start thread scheduler. It mustn't return.
     ldr     r3, =cothread_start
     bx      r3
 
