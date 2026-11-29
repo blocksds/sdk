@@ -33,9 +33,10 @@ int main(int argc, char **argv)
 
         // ITCM
         { 0x0FFFFFF, -1, false },
-        { 0x1000000, 4, true },
-        { 0x1007FFF, 4, true },
-        { 0x1008000, -1, false },
+        { 0x1FEFFFF, -1, false },
+        { 0x1FF0000, 4, true },
+        { 0x1FF7FFF, 4, true },
+        { 0x1FF8000, -1, false },
 
         // DS: Cacheable and non-cacheable main RAM
         // DSi: Cacheable main RAM
