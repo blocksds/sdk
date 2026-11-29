@@ -65,7 +65,8 @@ weight: 6
       list of threads that have just ended and are waiting to be freed.
     - Some scheduling-related functions have been moved to ITCM.
     - Mutex and semaphore helpers have been improved to work in a preemptive
-      multithreading system.
+      multithreading system. Also, they have been rewritten in assembly to
+      improve their performance.
     - NitroFS and FatFs disk I/O have been improved to be thread-safe with
       preemptive threads, not just cooperative threads.
     - Yield functions no longer work from IRQ handlers, they simply return.
@@ -111,8 +112,8 @@ weight: 6
     - Added defines `DTCM_START`, `DTCM_SIZE`, `DTCM_END`, `DTCM_HEAP_START` and
       `DTCM_HEAP_END` (and the same for ITCM).
     - New DTCM and ITCM allocators have been added. They use the same code as
-      regular `malloc()` and `free()`. For example, two new functions are
-      `dtcm_calloc()` and `itcm_alligned_alloc()`.
+      regular `malloc()` and `free()`. For example, three new functions are
+      `dtcm_calloc()`, `itcm_alligned_alloc()` and `dtcm_mallinfo()`.
     - Slot-2 RAM allocators have also been added (for example,
     `slot2_malloc()`). @asie
     - DTCM has been reorganized. `__dtcm_data_size` is now mandatory. It
@@ -121,6 +122,16 @@ weight: 6
       Add the following to the Makefile if you want to change the default value:
       `LDFLAGS := -Wl,--defsym,__dtcm_data_size=8192`
     - There are new error callbacks for `dlmalloc()` in debug builds.
+
+  - ITCM location change:
+
+    - ITCM has been moved from `0x1000000` to `0x1FF0000` to keep it closer to
+      main RAM. There's still a small gap between ITCM and main RAM so the MPU
+      will still catch ITCM overflows and main RAM underflows.
+    - Thanks to this change, the `long_call` attribute isn't needed in ITCM
+      functions anymore. This makes the cost of calling a function in ITCM the
+      same cost as calling a function in main RAM.
+    - `__aeabi_read_tp` has been moved to ITCM.
 
   - FIFO system changes:
 
@@ -142,6 +153,8 @@ weight: 6
 
     - Improve the way `isHwDebugger()` and the crt0 detect debugger console
       units. @edo9300
+    - `__libnds_exit()` has been removed. When the main thread exits, `exit()`
+      is called directly instead of `__libnds_exit()`.
     - `reduceHeapSize()` is now only available in the ARM9. It didn't work in the
       ARM7 anyway.
     - There are new helpers to enable and disable interrupts using CPSR. They
@@ -149,7 +162,12 @@ weight: 6
       `enterCriticalSection()` and `leaveCriticalSection()`, which use `IME`.
     - `sleep()` has been optimized to yield for a timer IRQ instead of doing a
       plain yield.
+    - Add a new `malloc.h` header to libnds so that the definitions match the
+      ones of dlmalloc in the ARM9. In the ARM7 it uses `#include_next` to
+      include the picolibc header (the ARM7 uses the default `malloc()` of
+      picolibc).
     - Clamp volume in ARM7 volume macros.
+    - Silence a warning in `dirent.h` caused by `#include_next`.
 
 - DSWiFi:
 
@@ -190,6 +208,7 @@ weight: 6
     - Force ARM9 user stack below DTCM static data. `__dtcm_data_size` now has a
       default value and it can't be set to 0 to recover the old mapping (where
       DTCM static data could be corrupted when the main thread stack grew).
+    - ITCM has been moved from `0x1000000` to `0x1FF0000`.
     - Make the ARM9 tell the ARM7 if the console is a debugger. @edo9300
     - Add new statically-allocated space for the TLS of sleep and FIFO message
       processing threads. This has been done in both the ARM9 and ARM7.
@@ -199,6 +218,9 @@ weight: 6
       undefined stack pointer to use this new section. This is now used as stack
       for user IRQ handlers. Its size can be adjusted by changing the size of
       `__irq_user_stack_size`. It defaults to 512 bytes.
+    - The crts now expect `cothread_start()` to never return. `__libnds_exit()`
+      no longer exists, and the thread scheduler needs to call `exit()`
+      directly.
 
   - Examples:
 
@@ -231,6 +253,10 @@ weight: 6
     - Add a new test to verify that nested interrupts work.
     - Build all multithreading-related tests with the debug version of libnds to
       detect potential issues.
+    - The `dtcm_fixed_size` and `mem_regions` tests have been fixed to work with
+      the new changes to the layouts of DTCM and ITCM.
+    - The `mpu_code_regions` and `mpu_regions` tests have been updated for the
+      new location of ITCM.
 
   - Docs:
 
@@ -239,6 +265,12 @@ weight: 6
       Maxmod in version 1.25.0 and the new preemptive multithreading system.
     - Update the debugging guide with more information about what debug builds
       of libnds do.
+    - The memory map page has been updated to reflect the changes to ITCM.
+    - The documentation about the exit-to-loader protocol has been updated.
+
+  - Tutorial:
+
+    - Mention some common issues with IRQ handlers in the IRQ chapter.
 
 ### Version 1.25.0 (2026-11-05)
 
