@@ -74,6 +74,9 @@ int main(int argc, char **argv)
 
     printf("Size %d: %zu bytes\n", itcm_size_id, itcm_size);
 
+    // Note that this returns 0x0000000 because it can't be remapped this way.
+    // libnds remaps ITCM by moving the window configured in the MPU that allows
+    // access to ITCM.
     uintptr_t itcm_base = CP15_GetITCM() & CP15_TCM_BASE_MASK;
     uintptr_t itcm_end = itcm_base + itcm_size;
 

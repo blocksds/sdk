@@ -3,4 +3,4 @@
 // SPDX-FileContributor: Antonio Niño Díaz, 2025
 
     //.global __dtcm_data_size
-    //.equ    __dtcm_data_size, 16
+    //.equ    __dtcm_data_size, 8192

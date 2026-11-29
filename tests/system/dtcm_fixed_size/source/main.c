@@ -28,13 +28,12 @@
 const uintptr_t dtcm_base = 0x02FF0000;
 const uintptr_t dtcm_end = dtcm_base + (16 * 1024) - 1;
 
-// This array has the exact size that we have allocated for DTCM data in the
-// Makefile:
+// This array fits in the current space allocated for DTCM data:
 //
-//     -Wl,--defsym,__dtcm_data_size=16
+//     -Wl,--defsym,__dtcm_data_size=8192
 //
-// If you increase the size to this array to, for example, 32, it will fail to
-// build.
+// If you increase the size to this array to, for example, 10000, it will fail
+// to build.
 DTCM_DATA volatile uint8_t test_array[16] = { 0, 1, 2 };
 
 int main(int argc, char **argv)
