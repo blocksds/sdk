@@ -43,16 +43,19 @@ If you don't have the expected "BOOT.NDS" file, the bootstub will fail.
 The first step involves the application itself. Both the ARM9 and ARM7 CPUs can
 call `exit()`, or to return from the `main()` function.
 
-`exit()` is a standard C library function. In both devkitARM and BlocksDS all
-it does is to call another function, `__libnds_exit()`.
+In devkitARM, returning from `main()` or calling `exit()` results in a call to
+`__libnds_exit()`.
 
-If the `main()` function returns, the effect is the same, as the `crt0` will
-call `__libnds_exit()` right after `main()` returns.
+In BlocksDS, returning from `main()` calls `exit()` right away, which is located
+in picolibc. It calls all `atexit()` handlers, and then it calls `_exit()`,
+which is located in libnds, and it has the same purpose as `__libnds_exit()`.
+Also, `_exit()` calls `systemErrorExit()`, which is can be defined in user code
+to do some small task before the actual exit happens (or to stop it completely).
 
 ### 3. libnds starts the exit to the loader
 
-The implementation of `__libnds_exit()` is in
-[libnds\_exit.c](https://codeberg.org/blocksds/libnds/src/branch/master/source/common/libc/exit.c).
+The implementation of `_exit()` is
+[here](https://codeberg.org/blocksds/libnds/src/commit/8750fd5a984b6bf3334995ea8c30f0102f57e47c/source/common/libc/exit.c#L41-L116).
 
 The first thing it does is to look for the protocol structure in RAM.
 
@@ -91,11 +94,11 @@ This is how the NDS Homebrew Menu sets it up:
 So the maximum space available for the bootstub and bootloader is the one
 available in DSi mode: 40 KiB.
 
-`__libnds_exit()` tries to access the struct at the right location for the DS
-model. If `bootsig` matches `BOOTSIG`, it means that the exit to loader data has
-been provided and the function can try to start the exit process. If the
-signature isn't found, it will simply power off the console (which actually
-causes a reset to the system menu in the DSi).
+`_exit()` tries to access the struct at the right location for the DS model. If
+`bootsig` matches `BOOTSIG`, it means that the exit to loader data has been
+provided and the function can try to start the exit process. If the signature
+isn't found, it will simply power off the console (which actually causes a reset
+to the system menu in the DSi).
 
 If the reset has been requested from the ARM7, `arm7reboot()` is called.
 Similarly, if the ARM9 has requested the reset, `arm9reboot()` is called.
@@ -165,8 +168,8 @@ void hook9from7(void) // arm7reboot() -> this has to run on the ARM7
 
     ARM7BASE()
 
-    // After returning from ARM7BASE(), the ARM7 returns to __libnds_exit() and
-    // gets trapped in an infinite loop.
+    // After returning from ARM7BASE(), the ARM7 returns to _exit() and gets
+    // trapped in an infinite loop.
 }
 
 void waitcode(void)
