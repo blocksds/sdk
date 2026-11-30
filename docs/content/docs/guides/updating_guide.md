@@ -45,7 +45,7 @@ git config --global --unset url.https://codeberg.org/blocksds/.insteadOf
   but others aren't (like videoGL).
 
   There isn't a simple fix for this. The recommendation is to build your
-  application with `-lnds9` (and `-lnds7` if you use a custom ARM7 core) to
+  application with `-lnds9d` (and `-lnds7d` if you use a custom ARM7 core) to
   enable more error checks.
 
   Then, fix any thread that sets `REG_IME` to 0 or calls
