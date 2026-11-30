@@ -115,15 +115,8 @@ NotTWL:
     // after a valid thread context is setup. Check cothread_start() for more
     // information.
 
-    mov     r1, #0 // argv
     mov     r0, #0 // argc
-
-    // Reserve 256 bytes for the scheduler stack. Interrupts are disabled in
-    // the scheduler, so we don't need a lot of space, we just need to be able
-    // to store its state (r4-r11, lr) and a few extra words for whatever the
-    // scheduler may need.
-    sub     r2, sp, #256
-    bic     r2, r2, #(8-1)  // Align to 8 bytes
+    mov     r1, #0 // argv
 
     // Start thread scheduler. It mustn't return.
     ldr     r3, =cothread_start

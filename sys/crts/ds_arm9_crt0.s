@@ -194,13 +194,6 @@ NotTWL:
     ldr     r1, [r0,#16] // argv
     ldr     r0, [r0,#12] // argc
 
-    // Reserve 256 bytes for the scheduler stack. Interrupts are disabled in
-    // the scheduler, so we don't need a lot of space, we just need to be able
-    // to store its state (r4-r11, lr) and a few extra words for whatever the
-    // scheduler may need.
-    sub     r2, sp, #256
-    bic     r2, r2, #(8-1)  // Align to 8 bytes
-
     // Start thread scheduler. It mustn't return.
     ldr     r3, =cothread_start
     bx      r3
