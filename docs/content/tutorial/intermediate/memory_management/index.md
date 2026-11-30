@@ -9,9 +9,10 @@ Memory management is one of the hardest problems when developing a big program.
 The Nintendo DS is a machine with a lot of restrictions, so it's important to
 understand them and to know how to use memory the most efficient way.
 
-This chapter won't talk about ITCM and DTCM because we have already seen how
-to allocate code and data in them in a [previous chapter](../tcm_and_cache), and
-because they are normally allocated statically, not dynamically.
+This chapter also mentions special ITCM, DTCM and Slot-2 RAM heaps. We have
+already seen how to allocate static data in ITCM and DTCM in in a [previous
+chapter](../tcm_and_cache) (and note that it isn't possible to allocate anything
+in Slot-2 RAM statically).
 
 ## 2. Static memory usage
 
@@ -155,6 +156,38 @@ If you want details about what happens between `getHeapStart()` and
 information returned by `mallinfo2()` is complicated to understand, you should
 check its documentation if you're interested in it.
 
+## 4. Special heaps
+
+DTCM, ITCM and Slot-2 RAM also have their own heaps. There are also special
+versions of the standard functions that allow you to allocate memory in DTCM,
+ITCM and Slot-2 RAM.
+
+The heaps are initialized the first time they are used, so you can ignore the
+libnds functions and implement your own allocation system if you want. There is
+no additional allocation code in libnds for the special heaps, it's just the
+same code as the regular heap (`dlmalloc`) using a heap that isn't the default
+one.
+
+- ITCM: All of the ITCM memory not used for static allocations is available for
+  the ITCM heap.
+- DTCM: You decide how big the DTCM stack is. Add the following line to the
+  Makefile: `LDFLAGS := -Wl,--defsym,__dtcm_data_size=8192` to specify the total
+  space in DTCM reserved for static allocations and for the DTCM stack. Static
+  allocations go into the space defined by `__dtcm_data_size`, and any space
+  left after that is used for the DTCM heap. The remaining DTCM not included in
+  `__dtcm_data_size` is used as stack of the `main()` thread.
+- Slot-2: All of Slot-2 RAM is available for the Slot-2 heap (you can't allocate
+  anything in Slot-2 statically).
+
+To use the heaps, use functions like `itcm_malloc()`, `itcm_aligned_alloc()`,
+`itcm_free()` or `itcm_mallinfo()`. The same functions exist for DTCM
+(`dtcm_calloc()`) and Slot-2 RAM (`slot2_memalign()`).
+
+You can check the limits of ITCM and DTCM heaps with `getItcmHeapStart()`,
+`getItcmHeapLimit()`, `getDtcmHeapStart()` and `getDtcmHeapLimit()`. The limits
+of the Slot-2 heap can be checked with `peripheralSlot2RamStart()` and
+`peripheralSlot2RamSize()`.
+
 ## 4. Stack
 
 The stack is temporary memory that you don't normally need to worry about.
@@ -186,17 +219,21 @@ int myfunction(int value)
 ```
 
 However, the size of the stack is much smaller than the heap. The size of DTCM
-is 16 KB, and not all of it is available for the stack of the main thread. A
-small part of it is used by the thread scheduler. In general, you should avoid
-allocating big variables in the stack.
+is 16 KB, and not all of it is available for the stack of the main thread. Some
+of it is reserved for static DTCM variables and the DTCM heap.
 
-The stack of the main thread of the application is placed in DTCM. The stack
-starts growing from the end of DTCM to the start. Also, DTCM is placed in a way
-so that if the stack overflows it will start using the end of main RAM.
+The stack of the main thread of the application starts growing from the top of
+the available DTCM user stack to the base of DTCM. Also, DTCM is placed in such
+a way so that if the stack overflows it will start using the end of main RAM.
 
 This means that if you allocate too much data on the stack, it overflows into
 RAM, and that RAM was already used by something else, it will corrupt the data
-and the application may crash.
+and the application may crash. You can detect this kind of overflows by linking
+your application with the debug version of libnds (add `LIBS := -lnds9d` or
+`LIBS := -lnds7` to your Makefile). This enables a check that verifies that two
+values (at the start and end of the stack) haven't been modified by accident.
+The check runs whenever a thread is interrupted (either manually with yield or
+by an interrupt handler).
 
 There are some functions you need to be careful about, like the `printf()`
 family of functions. If the program crashes when you're trying to print a debug

@@ -104,7 +104,7 @@ can be a problem with small functions, but it can also happen with big functions
 in some cases (for example, a `static` function that is only called from one
 other function in the same file is likely to be inlined).
 
-By default, BlocksDS allocates 1024 bytes for DTCM user variables. You can
+By default, BlocksDS allocates 4096 bytes for DTCM variables and heap. You can
 change this size by setting the value of the linker symbol `__dtcm_data_size`.
 For example, in your Makefile, add the following line to allocate 2048 bytes:
 
