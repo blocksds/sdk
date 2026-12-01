@@ -1,6 +1,6 @@
 ---
 title: Video capture
-weight: 4
+weight: 5
 ---
 
 ## 1. Introduction
