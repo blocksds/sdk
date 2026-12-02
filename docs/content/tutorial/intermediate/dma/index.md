@@ -135,6 +135,12 @@ textures to VRAM. This function uses DMA internally, but it also flushes the
 data cache to make sure that the DMA copy works as expected. You will only have
 problems with DMA if you call the DMA copy functions directly.
 
+{{< callout type="warning" >}}
+`DC_InvalidateRange()` and `DC_InvalidateAll()` are much more dangerous than
+`DC_FlushRange()` and `DC_FlushAll()`. Check the documentation of the invalidate
+functions for more details.
+{{< /callout >}}
+
 ## 5. Special DMA copies
 
 There are several conditions that can trigger a DMA copy apart from simply
