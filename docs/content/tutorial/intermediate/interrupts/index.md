@@ -413,6 +413,37 @@ Note that, in this case, the actual frequency of the timer is variable and it's
 setup in other parts of the code. We won't get to that here because it's not
 relevant for the handling of interrupts themselves.
 
+### 7.1 Limits of nesting interrupts
+
+Interrupts can't be nested indefinitely. The global interrupt dispatcher runs in
+IRQ CPU mode, which has a stack of 256 bytes by default. The dispatcher pushes a
+total of 7-8 register to the stack if it needs to call a user handler, so
+there's a limit of 8 levels of nesting. This is more than enough for any
+application, but you can change it adding `-Wl,--defsym,__irq_stack_size=1024`
+to the `LDFLAGS` variable in your Makefile.
+
+User interrupt callbacks run in Undefined CPU mode, and they use a different
+stack. If you're interested in the reason for using this note, you can check
+[this commit message](https://codeberg.org/blocksds/libnds/commit/dff559e7942dbbe21f082eb6dc09f316dc9e77ef).
+
+The default size of the user interrupt handlers stack is 512 bytes, but it can
+be adjusted by adding `-Wl,--defsym,__irq_user_stack_size=1024` to the `LDFLAGS`
+variable in your Makefile. If your application doesn't support nested
+interrupts, you probably don't need a big stack.
+
+If you're worried about stack overflows, build your application with debug
+builds of libnds (use `LIBS := -lnds9d` or `LIBS := -lnds7` in your Makefile).
+Debug builds of libnds add predefined values (canaries) to the start and end of
+the user IRQ stack, and they are checked whenever an interrupt handler returns.
+If the user code has overflowed the stack, the canary values will have changed
+and libnds will crash with the following error message: "IRQ stack overflow"
+
+The IRQ mode stack used for the global interrupt dispatcher doesn't have
+canaries, but that shouldn't be a problem because you aren't expected to ever
+nest interrupts more than once or twice. Also, if you're using nested
+interrupts, you should consider switching to threads for some of the work you're
+doing in an interrupt handler.
+
 ## 8. Potential issues related to interrupts
 
 Interrupt handlers let you do many interesting things, but they can also cause

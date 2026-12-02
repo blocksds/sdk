@@ -55,7 +55,7 @@ int main(int argc, char *argv[])
     cothread_t id = cothread_create(
                         my_entrypoint,  // Thread user entrypoint
                         (void *)2,      // Pass 2 as argument to the entrypoint
-                        0,              // Stack size (if 0, default size)
+                        0,              // Stack size (if 0 use the default size)
                         0);             // Flags
 
     // ...
@@ -135,6 +135,10 @@ goes well, when the original thread resumes execution, the ARM7 will have
 finished reading the SD card. The result is that the ARM9 been able to do some
 useful work instead of waiting in a loop.
 
+{{< callout type="warning" >}}
+You can't yield from an interrupt handler.
+{{< /callout >}}
+
 You can yield in three different ways.
 
 ### 4.1 Yield without sleep
@@ -197,7 +201,7 @@ this is the only thread that wants to wait for this IRQ, it will all work.
 
 However, if there are two threads waiting for `IPC_FIFO_RECV_NOT_EMPTY_IRQ`, and
 the other thread is waiting for that interrupt, our sample thread won't be
-reactivated unles another instance of the interrupt is handled.
+reactivated unless another instance of the interrupt is handled.
 
 If you want to avoid this issue in all situations, you need to modify your code
 this way:
@@ -293,10 +297,14 @@ any of the timer interrupts, the VBL interrupt, etc.
 
 Threads can be paused even without manual calls to the yield functions. Whenever
 an interrupt happens, execution of the current thread stops and the global
-interrupt dispatcher starts to run. At that point, user interrupt handlers run,
-etc. When the dispatcher has finished doing all of its work, it saves the
-context of the currently running thread and it switches to the next thread that
-has been scheduled.
+interrupt dispatcher starts to run. First, it calls the user interrupt handler
+(if any) and it unblocks any thread that was waiting for that interrupt. When
+the dispatcher has finished doing all of its work, it saves the context of the
+currently running thread and it switches to the next thread that has been
+scheduled.
+
+If there are nested interrupts, only the top-level interrupt causes a thread
+context switch. Nested interrupts don't cause more switches.
 
 This is a very powerful feature that can let you optimize CPU usage if it's used
 correctly, but it can also cause hard-to-debug issues. It's also a behaviour
@@ -535,6 +543,46 @@ detached threads with a finite lifespan (it's okay to have detached threads that
 never end).
 {{< /callout >}}
 
-{{< callout type="error" >}}
-Chapter in progress...
-{{< /callout >}}
+## 10. Thread stacks
+
+In order to create a thread you need to know its stack size so that it can be
+allocated in memory. If you pass 0 as stack size to `cothread_create()` it will
+use the default size (currently 1 KiB). This size is fairly arbitrary, and it
+may not be enough for what your thread needs to do, or it may be too much space
+that ends up being wasted.
+
+Knowing how much stack space your code uses isn't easy. You can use GCC option
+`-fstack-usage` (in `CFLAGS`), which will create `.su` files with the static
+stack usage of your code. However, if you call functions in libraries, you will
+also need to use this option when building the libraries. Even if you do all of
+this, it may not be trivial to determine the actual stack usage.
+
+A more realistic option is to do it by trial and error. Debug builds of libnds
+add pre-determined values to the start and end of the stacks (canaries). They
+are checked whenever a thread stops running. If the value of the canaries has
+changed, it's because a stack overflow (or underflow) has happened. You can try
+with different stack sizes until your code stops triggering stack overflows.
+
+Remember that you can add `LIBS := -lnds9d` or `LIBS := -lnds7` to your
+Makefiles to use debug builds of libnds.
+
+User interrupt handler callbacks have their own independent stack, so you don't
+need to consider interrupts when calculating stack usage in your threads. This
+lets you adjust the size of the thread stack to only what the thread needs to
+run its code. For example, if all your thread does is to increase a counter
+variable, you can assign it a 8 byte stack and it will work. However, if you
+use functions like `fread()`, you may need a bigger stack than the default size.
+
+Debug builds of libnds also add canaries to the user IRQ stack, as we saw in the
+[interrupts chapter](../../intermediate/interrupts). Remember that you can
+adjust the size of the system and user IRQ stacks by adding
+`-Wl,--defsym,__irq_stack_size=1024` and `-Wl,--defsym,__irq_user_stack_size=1024`
+to `LDFLAGS` in your Makefile.
+
+Component              | CPU mode  | Stack location | Stack size defined in
+-----------------------|-----------|----------------|------------------------
+Global IRQ dispatcher  | IRQ       | DTCM           | `__irq_stack_size`
+User IRQ callback      | Undefined | DTCM           | `__irq_user_stack_size`
+Thread                 | System    | Selectable [1] | `cothread_create()`
+
+[1] Thread stacks can be placed in DTCM, ITCM or main RAM.
