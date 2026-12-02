@@ -67,7 +67,8 @@ weight: 6
     - Some scheduling-related functions have been moved to ITCM.
     - Mutex and semaphore helpers have been improved to work in a preemptive
       multithreading system. Also, they have been rewritten in assembly to
-      improve their performance.
+      improve their performance, and they have been moved to ITCM in ARM9
+      builds.
     - NitroFS and FatFs disk I/O have been improved to be thread-safe with
       preemptive threads, not just cooperative threads.
     - Yield functions no longer work from IRQ handlers, they simply return.
@@ -272,6 +273,13 @@ weight: 6
 
   - Tutorial:
 
+    - Create new chapter about multithreading.
+    - Improve interrupts chapter with explanation about nested interrupts and
+      how to modify the size of the IRQ stacks and how to enable IRQ stack
+      canaries.
+    - Update the memory management chapter to mention the DTCM/ITCM/Slot-2
+      heaps. Also, update the explanation about how static variables and the
+      main thread stack are allocated in DTCM.
     - Mention some common issues with IRQ handlers in the IRQ chapter.
 
 ### Version 1.25.0 (2026-11-05)
