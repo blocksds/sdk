@@ -140,7 +140,12 @@ cothread_t id = cothread_create(my_entrypoint, NULL, 0, COTHREAD_DETACHED);
 ```
 
 When it finishes, the threading system will free the resources allocated by
-`cothread_create()`.
+`cothread_create()`, so you don't need to remember the thread ID after creating
+the thread.
+
+Note that it isn't possible to detect if a detached thread has finished with
+`cothread_has_joined()`, and it isn't possible to read the exit code of a
+detached thread with `cothread_get_exit_code()`.
 
 ## 4. Yielding
 
@@ -153,32 +158,152 @@ goes well, when the original thread resumes execution, the ARM7 will have
 finished reading the SD card. The result is that the ARM9 been able to do some
 useful work instead of waiting in a loop.
 
-You can yield in three different ways:
+You can yield in three different ways.
 
-- `cothread_yield()`: The thread yields, but it doesn't declare any specific
-  event to wait for. The scheduling code will resume the thread as soon as it
-  gets the chance. This will keep your CPU usage to 100%, so it's only a good
-  idea to use this function if you don't expect the code to wait for a long
-  time.
+### 4.1 Yield without sleep
 
-- `cothread_yield_irq()` and `cothread_yield_irq_aux()`: The thread yields and
-  it goes to sleep until the specified IRQ (or AUX IRQ in the case of ARM7)
-  happens. If the IRQ has happened before calling the yield function, the thread
-  never goes to sleep. It's possible to specify a combination of IRQs, even
-  `IRQ_ALL` if the thread needs to wake up whenever any interrupt happens. A
-  very common way to synchronize the application loop to the screen refresh is
-  to call `cothread_yield_irq(IRQ_VBLANK)` instead of `swiWaitForVBlank()`.
+`cothread_yield()` makes the thread yield, but it doesn't declare any specific
+event to wait for. The scheduling code will resume the thread as soon as it gets
+the chance. If you want the CPU to enter low-power mode, you shouldn't use
+`cothread_yield()`. For this reason, this function is only really useful for
+threads that need to wait for a short period of time and they want to let other
+threads to do some work in the meantime.
 
-- `cothread_yield_signal()`: The thread yields and it sleeps until another
-  thread sends the same signal ID with `cothread_send_signal()`. Signals with
-  bit 31 set are reserved by libnds. Valid values for users are `0x00000000` to
-  `0x7FFFFFFF`.
+### 4.2 Yield and wait for an interrupt
 
-- `cothread_yield_irq_or_signal()`: The thread waits for any of the specified
-  IRQs or the specified signal ID. This is useful for threads that can wait for
-  a specific event, but need to have a timeout in case the event is never
-  received. The interrupt it waits for can be any of the timer interrupts, the
-  VBL interrupt, etc.
+`cothread_yield_irq()` and `cothread_yield_irq_aux()` make the thread yield and
+sleep until the specified IRQ (or AUX IRQ in the case of ARM7) happens. If the
+IRQ has happened before calling the yield function, the thread never goes to
+sleep, it's scheduled right away.
+
+It's possible to specify a combination of IRQs (for example, you can wait for
+`IRQ_TIMER0 | IRQ_VBLANK`). You can even wait for any interrupt by using
+`IRQ_ALL`.
+
+A very common way to synchronize the application loop to the screen refresh is
+to call `cothread_yield_irq(IRQ_VBLANK)` instead of `swiWaitForVBlank()`.
+
+You need to be careful when yielding for an IRQ. For example, your code may do
+something like this:
+
+```c
+int my_thread(void *arg)
+{
+    while (1)
+    {
+        while (1)
+        {
+            if (!fifoCheckDatamsg(FIFO_USER_01))
+                break;
+
+            // Handle a message
+        }
+
+        // (*)
+
+        // Wait for more FIFO messages
+        cothread_yield_irq(IPC_FIFO_RECV_NOT_EMPTY_IRQ);
+    }
+}
+```
+
+This code is potentially problematic. If there are no messages left to handle in
+channel `FIFO_USER_01`, the loop will end. If the `IPC_FIFO_RECV_NOT_EMPTY_IRQ`
+interrupt happens right then, `cothread_yield_irq()` will see that there are no
+threads waiting for that interrupt and it will save it. When
+`cothread_yield_irq()` is called, it will reactivate the thread right away. If
+this is the only thread that wants to wait for this IRQ, it will all work.
+
+However, if there are two threads waiting for `IPC_FIFO_RECV_NOT_EMPTY_IRQ`, and
+the other thread is waiting for that interrupt, our sample thread won't be
+reactivated unles another instance of the interrupt is handled.
+
+If you want to avoid this issue in all situations, you need to modify your code
+this way:
+
+```c
+int my_thread(void *arg)
+{
+    while (1)
+    {
+        cpsrDisableInterrupts();
+
+        while (1)
+        {
+            if (!fifoCheckDatamsg(FIFO_USER_01))
+                break;
+
+            cpsrEnableInterrupts();
+
+            // Handle a message
+        }
+
+        // (*)
+
+        // Wait for more FIFO messages
+        cothread_yield_irq(IPC_FIFO_RECV_NOT_EMPTY_IRQ);
+    }
+}
+```
+
+Basically, the piece of code that checks if there's work to do needs to be in
+the same critical section (section with IRQs disabled) than the code that calls
+`cothread_yield_irq()`. Interrupts are re-enabled automatically when a thread
+resumes (the same way as calling `cpsrEnableInterrupts()`), so you need to
+disable them yourself every time the thread resumes.
+
+### 4.3 Yield and wait for a signal
+
+`cothread_yield_signal()` makes the thread yield and sleep until another thread
+sends a signal with the same ID with function `cothread_send_signal()`.
+
+{{< callout type="warning" >}}
+Signals with bit 31 set are reserved by libnds. Users are allowed to use values
+`0x00000000` to `0x7FFFFFFF`.
+{{< /callout >}}
+
+This code shows two threads. One of them writes 1 to a variable and sends a
+signa. The other one waits until that signal ID is received and then prints the
+value of the variable:
+
+```c
+const uint32_t signal_id = 1234;
+
+volatile int value = 0;
+
+int thread_one(void *arg)
+{
+    cothread_yield_signal(signal_id);
+
+    printf("%d", value);
+
+    return 0;
+}
+
+int thread_two(void *arg)
+{
+    value = 1;
+
+    cothread_send_signal(signal_id);
+
+    return 0;
+}
+```
+
+You also need to use `cpsrDisableInterrupts()` as explained for
+`cothread_yield_irq()` in the previous section. The main difference between
+`cothread_yield_irq()` and `cothread_yield_signal()` is that unhandled signals
+are ignored instead of keeping track of them.
+
+### 4.4 Yield and wait for interrupts or signals
+
+`cothread_yield_irq_or_signal()` combines the effect of `cothread_yield_irq()`
+and `cothread_yield_signal()`. The thread sleeps until any requested interrupt
+happens or the signal ID is received.
+
+This is useful for threads that can wait for a specific event, but need to have
+a timeout in case the event is never received. The interrupt it waits for can be
+any of the timer interrupts, the VBL interrupt, etc.
 
 {{< callout type="error" >}}
 Chapter in progress...
