@@ -26,21 +26,7 @@ application that has more than one user thread needs to be very careful to
 protect all shared resources with mutexes or semaphores.
 
 You also need to consider that many parts of libnds aren't thread-safe. For
-example, the following things are thread-safe:
-
-- Filesystem read/writes (DLDI, DSi SD and NAND, NitroFS).
-- Firmware read/writes.
-- libnds audio commands.
-- Maxmod and DSWiFi.
-- Standard C library functions like `malloc()` and `fopen()` (and variables like
-  `errno`).
-- In general, anything that involves an ARM9 request to the ARM7 is thread-safe
-  because the FIFO system has locks for each channel.
-
-And the following aren't:
-
-- videoGL (including the texture loading code).
-- 2D sprite memory allocation code.
+more details, check the section about preemption below.
 
 ## 2. Creating threads
 
@@ -101,6 +87,9 @@ cothread_create(my_entrypoint, NULL, 0,
                 COTHREAD_DETACHED | COTHREAD_CONTEXT_IN_ITCM | COTHREAD_STACK_IN_ITCM);
 ```
 
+Check the following example to see how to create multiple threads:
+[`examples/cothread/many_threads`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/many_threads).
+
 ## 3. Detached and non-detached threads
 
 A non-detached thread runs until completion. When it finishes, the value
@@ -147,6 +136,9 @@ Note that it isn't possible to detect if a detached thread has finished with
 `cothread_has_joined()`, and it isn't possible to read the exit code of a
 detached thread with `cothread_get_exit_code()`.
 
+This is a practical example of using multiple detached threads:
+[`examples/cothread/detached_threads`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/detached_threads).
+
 ## 4. Yielding
 
 The main advantage of multithreaded applications is that loops that hang the
@@ -182,6 +174,10 @@ It's possible to specify a combination of IRQs (for example, you can wait for
 
 A very common way to synchronize the application loop to the screen refresh is
 to call `cothread_yield_irq(IRQ_VBLANK)` instead of `swiWaitForVBlank()`.
+
+You can see an example of waiting for `IRQ_VBLANK` here:
+[`examples/cothread/sync_to_vbl`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/sync_to_vbl).
+
 
 You need to be careful when yielding for an IRQ. For example, your code may do
 something like this:
@@ -295,6 +291,9 @@ You also need to use `cpsrDisableInterrupts()` as explained for
 `cothread_yield_irq()` and `cothread_yield_signal()` is that unhandled signals
 are ignored instead of keeping track of them.
 
+If you want to see a more elaborate example, check this:
+[`examples/cothread/wait_for_signal`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/wait_for_signal).
+
 ### 4.4 Yield and wait for interrupts or signals
 
 `cothread_yield_irq_or_signal()` combines the effect of `cothread_yield_irq()`
@@ -304,6 +303,111 @@ happens or the signal ID is received.
 This is useful for threads that can wait for a specific event, but need to have
 a timeout in case the event is never received. The interrupt it waits for can be
 any of the timer interrupts, the VBL interrupt, etc.
+
+## 5. Preemption
+
+Threads can be paused even without manual calls to the yield functions. Whenever
+an interrupt happens, execution of the current thread stops and the global
+interrupt dispatcher starts to run. At that point, user interrupt handlers run,
+etc. When the dispatcher has finished doing all of its work, it saves the
+context of the currently running thread and it switches to the next thread that
+has been scheduled.
+
+This is a very powerful feature that can let you optimize CPU usage if it's used
+correctly, but it can also cause hard-to-debug issues. It's also a behaviour
+that is required for libnds to work correctly, as some important systems (FIFO,
+WiFi) depend on it to work correctly.
+
+The main issue with preemption is that you need to be careful about any
+resources that are shared between different threads. For example, if you keep an
+array of messages that thread A writes and thread B reads, you need to make sure
+that thread A doesn't write messages in an order that can cause issues if the
+writing process is interrupted. You need to assume that your thread may be
+interrupted at any point, so you need to either disable interrupts in delicate
+sections (with `enterCriticalSection()` and `leaveCriticalSection()` or
+`cpsrCriticalSectionStart()` and `cpsrCriticalSectionEnd()`) or make sure that
+writes and reads can only happen in an order that can't cause issues.
+
+The following libnds features are thread-safe:
+
+- Filesystem read/writes (DLDI, DSi SD and NAND, NitroFS).
+- Firmware read/writes.
+- libnds audio commands.
+- Maxmod and DSWiFi.
+- Standard C library functions like `malloc()` and `fopen()` (and variables like
+  `errno`).
+- In general, anything that involves an ARM9 request to the ARM7 is thread-safe
+  because the FIFO system has locks for each channel.
+
+And the following aren't:
+
+- videoGL (including the texture loading code).
+- 2D sprite memory allocation code.
+
+Normally libnds only preempts threads when there's an interrupt that some thread
+has enabled to do some real work. However, if you need threads to be interrupted
+more frequently, you can setup a hardware timer to cause time slicing with
+function `cothread_setup_time_slicing()`. In practice, this function sets up a
+timer to cause interrupts regularly, but it doesn't setup a user handler. This
+means that the only thing the interrupt handler does is to save the current
+thread context and load the next thread context. This can be useful in a game
+that has multiple very CPU-heavy AI player thread, like a stragegy game with 2
+or 3 CPU players. Your main thread can handle user input and rendering as usual,
+and the CPU players can run inside threads that have the same priority and that
+need to be preempted regularly so that they all get CPU time.
+
+Many of the examples use `cothread_setup_time_slicing()` to make things harder
+for libnds and to test that frequent context switches work correctly.
+
+{{< callout type="tip" >}}
+Nested interrupts don't cause threads to be preemted again. Only the top level
+interrupt handler will preempt the current thread and switch to a different one.
+{{< /callout >}}
+
+## 6. Thread priorities
+
+Threads have a priority value which ranges from 127 (maximum priority, it runs
+before any other thread) and -128 (minimum priority, it only runs of no other
+threads are active). The `main()` thread starts with priority 0. Some system
+threads (like FIFO or WiFi handlers) have a higher priority, and some system
+threads (like the sleep thread) have a lower priority (all system threads are
+explained in a section further down in this chapter).
+
+Setting the right priority to your threads is critical to optimize CPU usage.
+For example, if you are developing a game with an overworld section and you need
+to load assets asynchronously while moving around, you can have a `main()`
+thread that handles user input, rendering, queuing loads of assets... and a
+secondary thread with low priority that checks the queue of assets that need to
+be loaded and loads them to RAM. This way, the game logic will use as much CPU
+as it needs so that the player doesn't notice any slowdown, and the asset
+loading code will only run if there isn't anything more important to be done.
+
+If you want to set the priority of a new thread right when it's created, use
+`cothread_create_priority()` instead of `cothread_create()`. You can also call
+`cothread_set_priority()` later (it can change the priority of any thread, even
+the thread that is currently running), and you can get the priority of a thread
+with `cothread_get_priority()`.
+
+When you create a thread with `cothread_create()`, the new thread inherits the
+priority of the thread that created it.
+
+Check this to see an example of using multiple thread priorities:
+[`examples/cothread/thread_priority`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/thread_priority).
+
+As a final comment, thread priorities can be used in a way that can replace some
+interrupt handlers. For example, you can create a high-priority thread that
+always wait for a timer IRQ. When the timer IRQ happens, the current thread is
+preempted, and the next thread to run is the thread with the highest priority.
+If the highest priority thread is the timer handling thread, it will run before
+any other thread is allowed to run. The main advantage of this is that IRQ
+handlers are very limited in the things they can do (no `malloc()`, no
+`printf()`, no `fread()`) but high-priority threads are allowed to do anything
+you want.
+
+For example, in libnds, messages received in the FIFO of each CPU are handled in
+a high-priority thread that yields for the "message received IRQ". In DSWiFi,
+packets are handled in a thread that sleeps until a "WiFi event" interrupt
+happens.
 
 {{< callout type="error" >}}
 Chapter in progress...
