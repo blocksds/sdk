@@ -63,24 +63,9 @@ int main(int argc, char *argv[])
 ```
 
 You can pass a combination of flags to libnds depending on what you need:
-
-- `COTHREAD_DETACHED`: All memory allocated by `cothread_create()` will be freed
-  automatically when the thread ends. If this flag isn't used, you need to call
-  `cothread_delete()` after a thread has ended. This is described in more detail
-  below in this chapter.
-
-- `COTHREAD_CONTEXT_IN_DTCM` and `COTHREAD_CONTEXT_IN_ITCM`: They tell
-  `cothread_create()` to allocate the CPU context in DTCM or ITCM. Normally you
-  want to allocate this in DTCM to maximize the context switch speed (the
-  context of the main thread is stored in DTCM).
-
-- `COTHREAD_STACK_IN_DTCM` and `COTHREAD_STACK_IN_ITCM`: They tell
-  `cothread_create()` to allocate the thread stack in DTCM or ITCM. Ideally you
-  want to store the stack of your most active threads in DTCM (the stack of the
-  main thread is stored in DTCM).
-
-For example, if you want to create a fast thread that runs for a couple of
-seconds alongside the main thread:
+`COTHREAD_DETACHED`, `COTHREAD_CONTEXT_IN_DTCM`, etc. They are described in
+detail in other sections but, for example, you can do this if you want to create
+a fast thread that runs for a couple of seconds alongside the main thread:
 
 ```c
 cothread_create(my_entrypoint, NULL, 0,
@@ -408,6 +393,147 @@ For example, in libnds, messages received in the FIFO of each CPU are handled in
 a high-priority thread that yields for the "message received IRQ". In DSWiFi,
 packets are handled in a thread that sleeps until a "WiFi event" interrupt
 happens.
+
+## 7. Thread synchronization devices
+
+There are two thread synchronization devices in libnds: mutexes and semaphores.
+Both of them are used to restrict access to resources used by multiple threads.
+Mutexes are used so that only one thread can access a shared resource, and
+semaphores can allow more than one thread to access the shared resource. Also,
+mutexes are slightly faster.
+
+Both of them use `cothread_yield_signal()` and `cothread_send_signal()`
+internally so that a thread doesn't have to waste CPU cycles while waiting for a
+mutex/semaphore to become available.
+
+### 7.1 Mutex
+
+A mutex can be "acquired" or "free", so it's used for resources that only one
+thread can access.
+
+To use a mutex, create a `comutex_t` variable and initialize it with
+`comutex_init()`. Any thread that wants to acquire the mutex can use
+`comutex_acquire()`, which will mark the mutex as acquired (or make the thread
+sleep until the mutex is available). When you're ready to release the mutex,
+call `comutex_release()`.
+
+`comutex_acquire()` locks the thread until the mutex is available. If you don't
+want the thread to be locked until the mutex is released by other threads, you
+can use `comutex_try_acquire()`. This function tries to mark the mutex as
+acquired, but it simply returns `false` if it wasn't possible and `true` if it
+succeeded.
+
+Check this example to see how to have a producer thread and a consumer thread
+that use a mutex to access a common counter variable:
+[`examples/cothread/comutex`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/comutex).
+
+### 7.2 Semaphore
+
+A semaphore can be set to allow a specific number of threads to access a
+resource. In practice, it's just a counter that increases whenever the semaphore
+is signalled by a thread and decrease when a thread waits and acquires the
+semaphore. If the counter value is 0, it can't be acquired again.
+
+To use a semaphore, create a `cosema_t` variable and initialize it with
+`cosema_init()`, which lets you define the initial value (the number of threads
+that can acquire it simultaneously).
+
+When a thread wants to use the shared resource it needs to use `cosema_wait()`,
+which makes the thread sleep until it can be acquired. You can also use
+`cosema_try_wait()`, which works like in the case of mutexes. When a thread
+stops using the resource it has to call `cosema_signal()`.
+
+## 8. Allocating threads in DTCM and ITCM
+
+Main RAM is much slower than DTCM and ITCM, so the stack of the main thread is
+placed in DTCM to increase performance of the application significantly. Threads
+created by the user can also have some resources allocated in DTCM and ITCM
+instead of main RAM to increase their performance.
+
+Each thread owns three memory regions:
+
+- Thread context: Each thread is associated to a thread context struct. The
+  struct has information such as the stack base and end, its priority and, when
+  the thread is halted, the CPU state it had when it was paused. Generally, it's
+  a good idea to allocate this in DTCM to make context saves/restores faster.
+- Thread stack: All threads have their own stack. The stack is only used for
+  that specific thread (interrupt handlers have their own stack) so you can
+  adjust the stack size of each thread based on how much space they need. This
+  is normally stored in DTCM as well.
+- Thread-local storage: All variables marked with tag `__thread` are allocated
+  per-thread instead of once for the whole application. This is always
+  allocated in main RAM, it can't be allocated in DTCM or ITCM.
+
+Whenever a thread is created the creation code needs to allocate the three
+specified regions. However, in some cases, it may be a better idea to allocate
+them statically (like in the case of the main and sleep threads). The memory
+allocated for a thread is released automatically when a detached thread ends.
+When a non-detached thread ends, `cothread_delete()` needs to be called to free
+the resources used by a thread.
+
+The following flags can be used when creating a thread:
+
+- `COTHREAD_CONTEXT_IN_DTCM` and `COTHREAD_CONTEXT_IN_ITCM`: They tell
+  `cothread_create()` to allocate the CPU context in DTCM or ITCM. Normally you
+  want to allocate this in DTCM to maximize the context switch speed (the
+  context of the main thread is stored in DTCM).
+
+- `COTHREAD_STACK_IN_DTCM` and `COTHREAD_STACK_IN_ITCM`: They tell
+  `cothread_create()` to allocate the thread stack in DTCM or ITCM. Ideally you
+  want to store the stack of your most active threads in DTCM (the stack of the
+  main thread is stored in DTCM).
+
+ITCM is generally an inferior choice. Very fast threads may want to run code
+from ITCM, and it isn't possible to run code from ITCM and access data in ITCM
+as fast as running code from ITCM while accessing data in DTCM. However, if your
+code is in main RAM, and you don't have enough space in DTCM for more threads,
+it may be a reasonable idea to allocate thread contexts and stacks in ITCM.
+
+Check the following example to see all possible combinations of the flags:
+[`examples/cothread/stack_in_tcm`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/stack_in_tcm).
+
+## 9. System threads
+
+All applications that use libnds are multithreaded applications even if the
+developer doesn't create any thread. This is a list of all current system
+threads:
+
+- Main thread: This is the thread that runs your application. It has priority 0
+  (neutral) and it's the thread that calls `main()` at the beginning of your
+  program.
+
+- FIFO handling thread: It handles messages received from the other CPU with the
+  FIFO system and calls user handlers if they have been configured. Calling user
+  handlers from a thread instead of from an IRQ handler allows the handlers to
+  be much more complex and use utilities that require access to thread-local
+  storage or locks (like `malloc()`, `fopen()`, `fread()`, `printf()`...). It
+  has a priority higher than 0 so that FIFO messages are handled before
+  returning to the main thread. If there are no FIFO messages to be handled, it
+  sleeps.
+
+- Sleep thread: It's a thread with the minimum possible priority (-128) that
+  runs whenever all other threads are sleeping. This thread is in charge of:
+
+  - Doing garbage collection of detached threads (and free their resources).
+  - Halt the CPU to save power if there is nothing else to do.
+
+  This thread needs to be active all the time so that the scheduling code always
+  has at least one thread to jump to, even if all other threads are sleeping.
+  For that reason, this thread uses `cothread_yield()` instead of other yield
+  functions.
+
+- DSWiFi thread: In the ARM7 it runs the WiFi driver and handles the
+  communications with the ARM9. In the ARM9 it handles communications with the
+  ARM7 and it runs the lwIP library (which is the one that actually deals with
+  protocols like TCP, UDP and IP).
+
+{{< callout type="warning" >}}
+If the threads of your application never yield for interrupts or events and the
+sleep thread is never run, the resources of detached threads that have finished
+will never be freed. If your application never sleeps, consider not using
+detached threads with a finite lifespan (it's okay to have detached threads that
+never end).
+{{< /callout >}}
 
 {{< callout type="error" >}}
 Chapter in progress...
