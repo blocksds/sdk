@@ -503,13 +503,13 @@ Check the following example to see all possible combinations of the flags:
 
 ## 9. System threads
 
-All applications that use libnds are multithreaded applications even if the
-developer doesn't create any thread. This is a list of all current system
-threads:
+All applications that use libnds are multithreaded applications (on both the
+ARM9 and ARM7) even if the developer doesn't create any thread. This is a list
+of all current system threads:
 
 - Main thread: This is the thread that runs your application. It has priority 0
   (neutral) and it's the thread that calls `main()` at the beginning of your
-  program.
+  program. When this thread returns, the program ends.
 
 - FIFO handling thread: It handles messages received from the other CPU with the
   FIFO system and calls user handlers if they have been configured. Calling user
@@ -564,7 +564,7 @@ are checked whenever a thread stops running. If the value of the canaries has
 changed, it's because a stack overflow (or underflow) has happened. You can try
 with different stack sizes until your code stops triggering stack overflows.
 
-Remember that you can add `LIBS := -lnds9d` or `LIBS := -lnds7` to your
+Remember that you can add `LIBS := -lnds9d` or `LIBS := -lnds7d` to your
 Makefiles to use debug builds of libnds.
 
 User interrupt handler callbacks have their own independent stack, so you don't
