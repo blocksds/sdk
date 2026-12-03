@@ -336,6 +336,7 @@ And the following aren't:
 
 - videoGL (including the texture loading code).
 - 2D sprite memory allocation code.
+- Functions that use the divider and square root hardware accelerators.
 
 Normally libnds only preempts threads when there's an interrupt that some thread
 has enabled to do some real work. However, if you need threads to be interrupted
