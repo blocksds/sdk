@@ -9,7 +9,9 @@
 #include "input.h"
 
 static bool keyboard_on_bottom = true;
+#if 0
 static int selected_font = CONSOLE_FONT_DEFAULT;
+#endif
 static bool mouse_enabled = false;
 
 static Keyboard *keyboard;
@@ -105,9 +107,12 @@ static void keyboard_putc_to_ansi(int kc)
 
 static void keypad_handle(void)
 {
+    uint16_t keys = keysDown();
+#if 0
+    // Dynamic resizing of the terminal requires SIGWINCH support
+
     bool refresh_font = false;
 
-    uint16_t keys = keysDown();
     if (keys & KEY_L)
     {
         if (selected_font > CONSOLE_FONT_MIN)
@@ -127,7 +132,7 @@ static void keypad_handle(void)
 
     if (refresh_font)
         console_resize(selected_font);
-
+#endif
     if (keys & KEY_SELECT)
         keyboard_mouse_swap_screens();
 

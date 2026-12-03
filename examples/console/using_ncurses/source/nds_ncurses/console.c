@@ -264,7 +264,7 @@ static bool console_putc(void *con, char c)
             // This isn't ideal, it just blocks the program for a few frames,
             // but it's good enough to be used as an example.
             for (int i = 0; i < 3; i++)
-                swiWaitForVBlank();
+                cothread_yield_irq(IRQ_VBLANK);
 
             soundKill(ch_psg);
 

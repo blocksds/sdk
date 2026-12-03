@@ -13,6 +13,9 @@
 
 #include "console.h"
 
+#if 0
+// Dynamic resizing of the terminal requires SIGWINCH support
+
 void console_resize(int selected_font)
 {
     int columns, lines;
@@ -56,3 +59,4 @@ void console_resize(int selected_font)
     // Send a bell character to the console to make a beep
     beep();
 }
+#endif

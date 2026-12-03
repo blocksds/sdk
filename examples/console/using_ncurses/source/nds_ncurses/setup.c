@@ -38,16 +38,61 @@ void nds_setup_input_output(void)
 
     // Print instructions to the bottom screen
     consoleSelect(&debug_console);
-    printf("L/R:    Change font\n");
-    printf("SELECT: Swap screens\n");
-    printf("START:  Exit to loader");
 
     // Initialize our custom keyboard
     keyboard_mouse_setup();
 
+    printf("Press key to select font size:\n");
+    printf("\n");
+    printf("1: 4x6\n");
+    printf("2: 4x8\n");
+    printf("3: 6x8 (default)\n");
+    printf("4: 6x10\n");
+    printf("5: 8x8\n");
+    printf("\n");
+    printf("Other: Default\n");
+
+    int selected_font = CONSOLE_FONT_DEFAULT;
+
+    while (1)
+    {
+        int ch = keyboardFifoGetc();
+        if (ch != -1)
+        {
+            switch (ch)
+            {
+                case '1':
+                    selected_font = 0;
+                    break;
+                case '2':
+                    selected_font = 1;
+                    break;
+                case '3':
+                    selected_font = 2;
+                    break;
+                case '4':
+                    selected_font = 3;
+                    break;
+                case '5':
+                    selected_font = 4;
+                    break;
+                default:
+                    break;
+            }
+
+            break;
+        }
+
+        cothread_yield_irq(IRQ_VBLANK);
+    }
+
+    consoleClear();
+    printf("SELECT: Swap screens\n");
+    printf("START:  Exit to loader");
+
     // Setup the main console on the top screen
     int columns, lines;
-    console_setup(CONSOLE_FONT_DEFAULT, &columns, &lines);
+    console_setup(selected_font, &columns, &lines);
 
     // Select the top screen to use it from now on
     consoleSelect(&main_console);
