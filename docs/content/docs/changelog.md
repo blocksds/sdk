@@ -170,6 +170,7 @@ weight: 6
       ones of dlmalloc in the ARM9. In the ARM7 it uses `#include_next` to
       include the picolibc header (the ARM7 uses the default `malloc()` of
       picolibc).
+    - Add warning to documentation of `DC_InvalidateAll()`.
     - Clamp volume in ARM7 volume macros.
     - Silence a warning in `dirent.h` caused by `#include_next`.
 
@@ -242,6 +243,10 @@ weight: 6
     - Fix text rendering in the FIFO stress test example.
     - Build all multithreading-related examples with the debug version of libnds
       to detect potential issues.
+    - Modify ncurses example to make it thread-safe. It is no longer possible to
+      resize the font while ncurses is running. To do that safely we would need
+      to implement signal `SIGWINCH`, which is too much effort for a superfluous
+      feature such as resizing the font.
 
   - Tests:
 
@@ -260,6 +265,7 @@ weight: 6
       the new changes to the layouts of DTCM and ITCM.
     - The `mpu_code_regions` and `mpu_regions` tests have been updated for the
       new location of ITCM.
+    - Some automated tests have been updated.
 
   - Docs:
 
@@ -281,6 +287,7 @@ weight: 6
       heaps. Also, update the explanation about how static variables and the
       main thread stack are allocated in DTCM.
     - Mention some common issues with IRQ handlers in the IRQ chapter.
+    - Add a warning about invalidating data cache in the DMA chapter.
 
 ### Version 1.25.0 (2026-11-05)
 
