@@ -16,8 +16,7 @@ weight: 6
       like before. Applications that only used multithreading for DSWiFi won't
       be affected either.
     - Some services provided by libnds are thread-safe (filesystem access,
-      `malloc()`), but others aren't thread-safe (videoGL, 2D sprite memory
-      allocation).
+      `malloc()`), but others aren't thread-safe (videoGL).
     - Multithreading is now enabled in the ARM7 as well.
     - Context switches now preserve the full CPU context of a thread instead of
       just `r4-r11` and `lr`. Restoring thread contexts requires a temporary
@@ -161,6 +160,7 @@ weight: 6
       is called directly instead of `__libnds_exit()`.
     - `reduceHeapSize()` is now only available in the ARM9. It didn't work in the
       ARM7 anyway.
+    - The ARM9 sprite allocation code is now thread-safe.
     - There are new helpers to enable and disable interrupts using CPSR. They
       are meant to be used internally by libnds. Developers should generally use
       `enterCriticalSection()` and `leaveCriticalSection()`, which use `IME`.

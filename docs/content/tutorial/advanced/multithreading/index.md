@@ -331,11 +331,11 @@ The following libnds features are thread-safe:
   `errno`).
 - In general, anything that involves an ARM9 request to the ARM7 is thread-safe
   because the FIFO system has locks for each channel.
+- 2D sprite memory allocation code.
 
 And the following aren't:
 
 - videoGL (including the texture loading code).
-- 2D sprite memory allocation code.
 - Functions that use the divider and square root hardware accelerators.
 
 Normally libnds only preempts threads when there's an interrupt that some thread
