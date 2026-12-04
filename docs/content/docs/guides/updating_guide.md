@@ -34,7 +34,7 @@ git config --global --unset url.ssh://git@codeberg.org/blocksds/.insteadOf
 git config --global --unset url.https://codeberg.org/blocksds/.insteadOf
 ```
 
-### Upgrading to BlocksDS DEV
+### Upgrading to BlocksDS 2.0.0
 
 - Cooperative multithreading has turned into preemptive multithreading, and
   preemption can't be disabled because some libnds services now rely on it, like
