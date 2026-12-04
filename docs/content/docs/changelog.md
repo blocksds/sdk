@@ -3,7 +3,7 @@ title: 'Changelog'
 weight: 6
 ---
 
-### Version DEV (2026-XX-XX)
+### Version 2.0.0 (2026-12-04)
 
 - libnds:
 
