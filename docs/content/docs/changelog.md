@@ -189,12 +189,19 @@ weight: 6
   - Update documentation to mention that user handlers can now call `printf()`
     and other functions that use TLS.
 
+- LibXM7:
+
+  - In the ARM7, use a thread to play the song instead of doing it in an
+    interrupt handler.
+
 - Maxmod:
 
   - Small refactor to a `switch()` statement to silence warnings.
   - Always enable pan/pitch envelopes in instruments in devkitPro compatibility
     mode.
   - Always stop modules and jingles before playing new ones.
+  - In the ARM7, use a thread to process effects, songs and messages from the
+    ARM9 instead of doing it in the IRQ handler and the FIFO message callback.
 
 - mmutil:
 
@@ -206,6 +213,8 @@ weight: 6
   - ARM7:
 
     - The default ARM7 core has been updated for the new changes in DSWiFi.
+      All calls to `Wifi_Update()` have been removed because it doesn't do
+      anything anymore.
 
   - crts:
 
