@@ -426,7 +426,7 @@ User interrupt callbacks run in Undefined CPU mode, and they use a different
 stack. If you're interested in the reason for using this note, you can check
 [this commit message](https://codeberg.org/blocksds/libnds/commit/dff559e7942dbbe21f082eb6dc09f316dc9e77ef).
 
-The default size of the user interrupt handlers stack is 512 bytes, but it can
+The default size of the user interrupt handlers stack is 2048 bytes, but it can
 be adjusted by adding `-Wl,--defsym,__irq_user_stack_size=1024` to the `LDFLAGS`
 variable in your Makefile. If your application doesn't support nested
 interrupts, you probably don't need a big stack.

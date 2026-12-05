@@ -30,7 +30,7 @@ PROVIDE(__irq_stack_size = 0x100);
 ASSERT((__irq_stack_size & 3) == 0, "__irq_stack_size must be a multiple of 4");
 
 /* ARM user IRQ stack size. Used in user IRQ Handlers. */
-PROVIDE(__irq_user_stack_size = 512);
+PROVIDE(__irq_user_stack_size = 2048);
 ASSERT((__irq_user_stack_size & 3) == 0, "__irq_user_stack_size must be a multiple of 4");
 
 PHDRS {
