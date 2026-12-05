@@ -3,6 +3,20 @@ title: 'Changelog'
 weight: 6
 ---
 
+### Version 2.0.1 (2026-12-05)
+
+- libnds:
+
+  - Avoid polluting the global namespace with dlmalloc mspace symbols. @asie
+  - Turn asserts in cothread code into libnds crashes to give more context about
+    the error to the user.
+  - Fix an outdated message that mentioned that multithreading isn't enabled in
+    the ARM7. @edo9300
+
+- SDK:
+
+  - Increase size of the default user IRQ stack from 512 to 2048 bytes.
+
 ### Version 2.0.0 (2026-12-04)
 
 - libnds:
