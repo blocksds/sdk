@@ -3,6 +3,58 @@ title: 'Changelog'
 weight: 6
 ---
 
+### Version 2.0.2 (2026-12-07)
+
+- libnds:
+
+  - Multithreading:
+
+    - The code no longer enables IRQs in CPSR when resuming a thread. Instead,
+      it restores the previous value in CPSR. This fixes hangups when the CPU
+      jumped to the IRQ vector the same cycle CPSR.I was set to 0. The global
+      IRQ dispatcher assumed that it could only be 1 so the context restore code
+      forced it to 0 when loading the context of the next thread. The new code
+      behaves as expected even if CPSR.I is 1 when entering the global IRQ
+      dispatcher.
+    - Yield functions now restore the value of CPSR.I when they return. If IRQs
+      were disabled when yield is called, they will be disabled when it returns.
+    - All code that disabled IRQs right after yielding has been updated to not
+      do it every iteration.
+
+  - FIFO:
+
+    - Turn some error checks in FIFO lock helpers into asserts. The behaviour on
+      error was buggy, and it isn't supposed to ever happen.
+    - In the FIFO processing thread check if there are new messages available in
+      the RX hardware queue before yielding.
+    - Improve logic of `fifoCheck*()` functions to only wake up the FIFO
+      processing thread as a retry mechanism instead of doing it always.
+    - Use signals in FIFO system to wake up threads that are waiting for new
+      messages instead of waiting for interrupts. It's possible that a message
+      becomes available without triggering an IRQ if it was already in the
+      hardware RX queue.
+
+  - Other:
+
+    - Add a `nop` in the global IRQ dispatcher after accessing user registers
+      from IRQ mode.
+    - Stop enabling interrupts before calling `exit()` and let `exit()` do it by
+      itself if needed.
+    - Make `tscReadTemperature()` thread-safe.
+    - Explicitly remove `itcm` section from some functions on the ARM7. This is
+      just cleanup as it is ignored.
+
+- SDK:
+
+  - Tutorial:
+
+    - Update multithreading chapter to reflect the new changes related to
+      interrupt handling.
+
+  - Tests:
+
+    - Use debug build of libnds in FIFO full test.
+
 ### Version 2.0.1 (2026-12-05)
 
 - libnds:
