@@ -34,6 +34,11 @@ git config --global --unset url.ssh://git@codeberg.org/blocksds/.insteadOf
 git config --global --unset url.https://codeberg.org/blocksds/.insteadOf
 ```
 
+### Upgrading to BlocksDS 2.0.2
+
+- Resuming a thread after a yield no longer forcefully enables interupts in
+  CPSR. Instead, it preserves the state that CPSR.I had when yield was called.
+
 ### Upgrading to BlocksDS 2.0.0
 
 - Cooperative multithreading has turned into preemptive multithreading, and
