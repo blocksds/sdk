@@ -209,10 +209,10 @@ this way:
 ```c
 int my_thread(void *arg)
 {
+    cpsrDisableInterrupts();
+
     while (1)
     {
-        cpsrDisableInterrupts();
-
         while (1)
         {
             if (!fifoCheckDatamsg(FIFO_USER_01))
@@ -221,6 +221,8 @@ int my_thread(void *arg)
             cpsrEnableInterrupts();
 
             // Handle a message
+
+            cpsrDisableInterrupts();
         }
 
         // (*)
@@ -233,9 +235,8 @@ int my_thread(void *arg)
 
 Basically, the piece of code that checks if there's work to do needs to be in
 the same critical section (section with IRQs disabled) than the code that calls
-`cothread_yield_irq()`. Interrupts are re-enabled automatically when a thread
-resumes (the same way as calling `cpsrEnableInterrupts()`), so you need to
-disable them yourself every time the thread resumes.
+`cothread_yield_irq()`. Interrupts aren't re-enabled automatically when a thread
+resumes, the previous interrupt state is presedved.
 
 ### 4.3 Yield and wait for a signal
 
