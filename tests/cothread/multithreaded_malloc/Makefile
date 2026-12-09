@@ -6,9 +6,9 @@ BLOCKSDS	?= /opt/blocksds/core
 
 # User config
 
-NAME		:= tests_tcm_alloc
-GAME_TITLE	:= TCM allocation
-GAME_SUBTITLE	:= Tests: System
+NAME		:= test_multithreaded_malloc
+GAME_TITLE	:= Multithreaded malloc
+GAME_SUBTITLE	:= Tests: Cothread
 
 # Reserve some user-reserved DTCM space. dtcm_malloc() will use the space
 # remaining after all static DTCM variables are allocated.
