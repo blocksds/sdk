@@ -105,6 +105,9 @@ int main(int argc, char *argv[])
     irqInit();
     fifoInit();
 
+    // Enable the system counter
+    systemCounterSetup();
+
     installSystemFIFO(); // Sleep mode, storage, firmware...
 
     // This sets a callback that is called when the power button in a DSi

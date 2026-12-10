@@ -45,6 +45,9 @@ int main(int argc, char *argv[])
     irqInit();
     fifoInit();
 
+    // Enable the system counter
+    systemCounterSetup();
+
     installSoundFIFO();
     installSystemFIFO(); // Sleep mode, storage, firmware...
 

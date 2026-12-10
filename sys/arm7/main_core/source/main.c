@@ -82,6 +82,9 @@ int main(void)
     irqInit();
     fifoInit();
 
+    // Enable the system counter
+    systemCounterSetup();
+
 #if defined(USE_DSWIFI)
     installWifiFIFO();
 #endif
