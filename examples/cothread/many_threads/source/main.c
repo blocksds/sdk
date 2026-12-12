@@ -14,8 +14,6 @@
 static PrintConsole topScreen;
 static PrintConsole bottomScreen;
 
-comutex_t console_mutex;
-
 volatile int thread_counter[NUM_THREADS];
 
 int entrypoint_thread(void *arg)
@@ -76,9 +74,10 @@ int main(int argc, char **argv)
     // The preemptive scheduler changes thread contexts whenever there is an
     // interrupt. However, if we only do that once per frame, with the VBL
     // interrupt, threads won't switch context very frequently. Instead,
-    // setup a timer to cause IRQs (without an interrupt handler) so that the
-    // scheduler switches between our threads frequently.
-    cothread_setup_time_slicing(2, 2000); // 2000 IRQs per second (~33 per frame)
+    // setup a timer task to cause IRQs so that the scheduler switches between
+    // our threads frequently.
+    // 2000 IRQs per second (~33 per frame)
+    cothread_setup_time_slicing_system_counter(2000);
 
     // Make main() have higher priority than the other threads so that it can
     // refresh the screen in a fluid way.

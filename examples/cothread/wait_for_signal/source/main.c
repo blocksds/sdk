@@ -77,7 +77,8 @@ int main(int argc, char **argv)
     cothread_yield_irq(IRQ_VBLANK);
     cothread_yield_irq(IRQ_VBLANK);
 
-    cothread_setup_time_slicing(2, 2000); // 2000 IRQs per second (~33 per frame)
+    // 2000 IRQs per second (~33 per frame)
+    cothread_setup_time_slicing_system_counter(2000);
 
     // Wake up thread 0
     cothread_send_signal(0);
