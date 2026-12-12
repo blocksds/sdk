@@ -15,38 +15,17 @@
 static PrintConsole topScreen;
 static PrintConsole bottomScreen;
 
+volatile int thread_counter[NUM_THREADS];
+
 int entrypoint_thread(void *arg)
 {
     int index = (int)arg;
 
-    int x = (index % 4) * 8;
-    int y = (index / 4);
-
-    register char *stack_ptr asm("sp");
-
-    int oldIME = enterCriticalSection();
-
-    consoleSelect(&topScreen);
-    consoleSetCursor(NULL, x, y);
-
-    printf("%X", (unsigned int)stack_ptr);
-
-    leaveCriticalSection(oldIME);
-
-    int count = (1 + index) * 50;
+    int count = (1 + index) * 50000;
 
     while (count > 0)
     {
-        oldIME = enterCriticalSection();
-
-        consoleSelect(&bottomScreen);
-        consoleSetCursor(NULL, x, y);
-        printf("%5d", count);
-        fflush(stdout);
-
-        leaveCriticalSection(oldIME);
-
-        cothread_yield();
+        thread_counter[index] = count;
         count--;
     }
 
@@ -112,7 +91,22 @@ int main(int argc, char **argv)
         }
 
         threads[i] = thread_id;
+
+        int x = (i % 4) * 8;
+        int y = (i / 4);
+
+        consoleSelect(&topScreen);
+        consoleSetCursor(NULL, x, y);
+
+        printf("%X", (unsigned int)((cothread_info_t*)thread_id)->stack_top);
     }
+
+    // 2000 IRQs per second (~33 per frame)
+    cothread_setup_time_slicing_system_counter(2000);
+
+    // Make main() have higher priority than the other threads so that it can
+    // refresh the screen in a fluid way.
+    cothread_set_priority(0, 50);
 
     while (1)
     {
@@ -125,22 +119,27 @@ int main(int argc, char **argv)
             if (threads[i] == -1)
                 continue;
 
+            int x = (i % 4) * 8;
+            int y = (i / 4);
+
             if (cothread_has_joined(threads[i]))
             {
                 int ret = cothread_get_exit_code(threads[i]);
                 cothread_delete(threads[i]);
                 threads[i] = -1;
 
-                int x = (i % 4) * 8;
-                int y = (i / 4);
-
                 consoleSelect(&bottomScreen);
                 consoleSetCursor(NULL, x, y);
-                printf("%s", (ret == i) ? "OK   " : "FAIL ");
+                printf("%s", (ret == i) ? "OK     " : "FAIL   ");
                 fflush(stdout);
             }
             else
             {
+                consoleSelect(&bottomScreen);
+                consoleSetCursor(NULL, x, y);
+                printf("%5d  ", thread_counter[i]);
+                fflush(stdout);
+
                 any_thread_running = true;
             }
         }
