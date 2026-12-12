@@ -117,8 +117,10 @@ void getHttp(const char *url, const char *path)
     snprintf(request_text, sizeof(request_text),
         "GET %s HTTP/1.1\r\n"
         "Host: %s\r\n"
-        "User-Agent: Nintendo DS\r\n\r\n",
-        path, url);
+        "User-Agent: Nintendo DS\r\n"
+        // Ask server to close the connection after the transfer is complete
+        "Connection: close\r\n"
+        "\r\n", path, url);
 
     // send our request
     if (write(sfd, request_text, strlen(request_text)) == -1)
@@ -170,7 +172,7 @@ void getHttp(const char *url, const char *path)
         else if (recvd_len == 0)
         {
             // The socket has been closed.
-            printf("Other side closed connection!\n");
+            printf("Connection closed by server\n");
             break;
         }
 

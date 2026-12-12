@@ -202,10 +202,12 @@ static void getWebsiteSSL(const char *certs, const char *host, const char *path)
     printf("- Send GET request\n");
 
     len = snprintf((char *)buf, sizeof(buf),
-                   "GET %s HTTP/1.1\r\n"
-                   "Host: %s\r\n"
-                   "User-Agent: Nintendo DS\r\n"
-                   "\r\n", path, host);
+            "GET %s HTTP/1.1\r\n"
+            "Host: %s\r\n"
+            "User-Agent: Nintendo DS\r\n"
+            // Ask server to close the connection after the transfer is complete
+            "Connection: close\r\n"
+            "\r\n", path, host);
 
     while (1)
     {
@@ -240,21 +242,19 @@ static void getWebsiteSSL(const char *certs, const char *host, const char *path)
 
         if (ret == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY)
         {
-            printf("The return value %d from mbedtls_ssl_read() means that the server"
-                   " closed the connection first. We're ok with that.\n",
-                   MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY);
+            printf("\n[*] Connection closed by server\n");
             break;
         }
 
         if (ret < 0)
         {
-            printf("  Error! ret = %d\n\n", ret);
+            printf("\n[*] Error! ret = %d\n", ret);
             break;
         }
 
         if (ret == 0)
         {
-            printf("  EOF\n");
+            printf("\n[*] EOF\n");
             break;
         }
 
