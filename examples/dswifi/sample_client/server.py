@@ -31,7 +31,7 @@ class ThreadedTCPRequestHandler(socketserver.BaseRequestHandler):
             #print(f"{integers[0]}, {integers[1]}")
             calc = int(integers[0]) + int(integers[1])
 
-            response = bytes("{}".format(calc), 'ascii')
+            response = bytes("{} ".format(calc), 'ascii')
             self.request.sendall(response)
 
             time.sleep(1.0 / 1000.0)

@@ -1,7 +1,7 @@
 # Sample client example
 
 This example shows how to run a TCP client on the DS that connects to a server
-written in python.
+written in python. It can also connect to the sample server example.
 
 You can build the release version of this example with:
 

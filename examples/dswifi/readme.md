@@ -12,3 +12,4 @@ This folder contains examples of how to use DSWiFi.
 - `local_multiplayer`: Simple demo of local multiplayer.
 - `multiplayer_packets`: Sends multiplayer packets along regular data packets.
 - `sample_client`: Sample TCP client that talks with a server written in Python.
+- `sample_server`: Sample TCP server that talks with a client written in Python.
