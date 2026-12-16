@@ -47,13 +47,15 @@ endif
 # Targets
 # -------
 
+CFLAGS		:= $(DEFINES) -Wall -Wextra -O3 -fwrapv -fno-strict-aliasing
+
 .PHONY: all clean install
 
 all: dlditool
 
 dlditool: dlditool.c
 	@echo "  HOSTCC  $<"
-	$(V)$(HOSTCC) $(DEFINES) -Wall -Wextra -O3 -o $@ $<
+	$(V)$(HOSTCC) $(CFLAGS) -o $@ $<
 
 clean:
 	rm -rf dlditool

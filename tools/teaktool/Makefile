@@ -90,9 +90,11 @@ INCLUDEFLAGS	:= $(foreach path,$(INCLUDEDIRS),-I$(path)) \
 
 LIBDIRSFLAGS	:= $(foreach path,$(LIBDIRS),-L$(path)/lib)
 
-CFLAGS		+= $(WARNFLAGS_C) $(DEFINES) $(INCLUDEFLAGS) -O3
+CFLAGS		+= $(WARNFLAGS_C) $(DEFINES) $(INCLUDEFLAGS) -O3 \
+			   -fwrapv -fno-strict-aliasing
 
-CXXFLAGS	+= $(WARNFLAGS_CXX) $(DEFINES) $(INCLUDEFLAGS) -O3
+CXXFLAGS	+= $(WARNFLAGS_CXX) $(DEFINES) $(INCLUDEFLAGS) -O3 \
+			   -fwrapv -fno-strict-aliasing
 
 LDFLAGS		+= $(LIBDIRSFLAGS) $(LIBS)
 
