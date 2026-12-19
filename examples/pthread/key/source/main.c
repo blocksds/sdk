@@ -74,15 +74,14 @@ int main(int argc, char **argv)
         {
             fprintf(stderr, "[TEST] Test failed\n");
             printf("Thread %d failed\n", i);
+            while (1)
+                swiWaitForVBlank();
         }
-    }
-    else
-    {
-        fprintf(stderr, "[TEST] Test passed\n");
     }
 
     pthread_key_delete(buffer_key);
 
+    fprintf(stderr, "[TEST] Test passed\n");
     printf("Press START to exit to loader\n");
 
     while (1)
