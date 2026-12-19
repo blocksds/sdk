@@ -72,8 +72,11 @@ int main(int argc, char **argv)
         fprintf(stderr, "[TEST] Test failed\n");
         printf("%d serial threads != 2\n", count_selected);
     }
+    else
+    {
+        fprintf(stderr, "[TEST] Test passed\n");
+    }
 
-    fprintf(stderr, "[TEST] Test passed\n");
     printf("\nPress START to exit to loader\n");
 
     while (1)
