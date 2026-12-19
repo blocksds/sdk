@@ -424,16 +424,24 @@ static struct dirent *littlefs_readdir(DIR *dirp)
         return NULL;
     }
 
-    struct dirent *ent = &(dirp->dirent);
+    struct libnds_dirent *libnds_ent = &(dirp->libnds_dirent);
+    struct dirent *ent = &(libnds_ent->dirent);
+    libnds_ent->fat_attributes = ATTR_READONLY; // Readonly as FAT attribute, libnds extension
     ent->d_off = ret;
 
     strncpy(ent->d_name, info.name, sizeof(ent->d_name));
     ent->d_name[sizeof(ent->d_name) - 1] = '\0';
 
     if (info.type == LFS_TYPE_DIR)
+    {
         ent->d_type = DT_DIR; // Directory
+        libnds_ent->fat_attributes |= ATTR_DIRECTORY; // Directory as FAT attribute, libnds extension
+    }
     else
+    {
         ent->d_type = DT_REG; // Regular file
+        libnds_ent->file_size |= info.size; // File size, libnds extension
+    }
 
     return ent;
 }

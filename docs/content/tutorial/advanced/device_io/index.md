@@ -327,9 +327,12 @@ static int littlefs_closedir(DIR *dirp)
 
 ### readdir
 
-This callback needs to fill the data in `dirp->dirent` and return a pointer to
-this `dirent` struct. The struct is cleared by libnds before calling the
-callback, so you don't need to do it here:
+This callback needs to fill the data in `dirp->libnds_dirent ` and return a
+pointer to the `dirent` struct inside. The fields present in the `dirent`
+struct are the ones defined by the `POSIX` standard, the `fat_attributes` and
+`file_size` fields in `libnds_dirent` are libnds' extensions, which can be not
+populated if you have no need for them. The struct is cleared by libnds before
+calling the callback, so you don't need to do it here:
 
 ```c
 static struct dirent *littlefs_readdir(DIR *dirp)
@@ -345,16 +348,24 @@ static struct dirent *littlefs_readdir(DIR *dirp)
         return NULL;
     }
 
-    struct dirent *ent = &(dirp->dirent);
+    struct libnds_dirent *libnds_ent = &(dirp->libnds_dirent);
+    struct dirent *ent = &(libnds_ent->dirent);
+    libnds_ent->fat_attributes = ATTR_READONLY; // Readonly as FAT attribute, libnds extension
     ent->d_off = ret;
 
     strncpy(ent->d_name, info.name, sizeof(ent->d_name));
     ent->d_name[sizeof(ent->d_name) - 1] = '\0';
 
     if (info.type == LFS_TYPE_DIR)
+    {
         ent->d_type = DT_DIR; // Directory
+        libnds_ent->fat_attributes |= ATTR_DIRECTORY; // Directory as FAT attribute, libnds extension
+    }
     else
+    {
         ent->d_type = DT_REG; // Regular file
+        libnds_ent->file_size |= info.size; // File size, libnds extension
+    }
 
     return ent;
 }
