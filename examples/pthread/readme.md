@@ -7,3 +7,4 @@ libnds.
 - `condition_variable`: Shows how to use pthread condition variables.
 - `key`: Shows how to use pthread thread-specific key values.
 - `once`: Shows how to use `pthread_once_t`.
+- `spin_lock`: Shows how to use pthread spin locks.
