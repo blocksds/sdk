@@ -28,7 +28,37 @@ protect all shared resources with mutexes or semaphores.
 You also need to consider that many parts of libnds aren't thread-safe. For
 more details, check the section about preemption below.
 
-## 2. Creating threads
+## 2. Multithreading libraries
+
+Currently, libnds provides three multithreading APIs:
+
+- `cothread.h`: Native threads of libnds. This is the fastest way to handle
+  threads, and the only way to take advantage of hardware interrupts in
+  multithreaded applications.
+- `pthread.h`: POSIX threads. It has many more features than the ones provided
+  by the `cothread` functions, but it doesn't support DS hardware interrupts.
+  Most portable features are supported, but no non-portable interfaces are
+  implemented. Also, it is built on top of `cothread`, so it is slower. This is
+  mostly useful if you're porting applications to the DS.
+- `threads.h`: Standard C threads. This library isn't very used in general
+  because it's a lot less complete than `pthread`. The implementation in libnds
+  isn't complete at the moment.
+
+This tutorial chapter doesn't talk about POSIX threads or C threads because
+there's a lot of documentation about them online. Instead, this tutorial only
+talks about the native multithreading API of libnds.
+
+In general, it's better to stick to native threads so that you can take
+advantage of features like sleeping a thread until an interrupt happens (which
+isn't possible with the other APIs). However, you can use native libnds
+functions even when using other multithreading APIs. For example, you could
+create threads and mutexes with `pthread` functions, but use libnds functions to
+sleep until the vertical blanking interrupt happens.
+
+There are a few examples of how to use POSIX threads in
+[`examples/pthread`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/pthread).
+
+## 3. Creating threads
 
 In most cases you just want to create a thread and let libnds deal about the
 low-level allocation details. In that case you can use `cothread_create()`:
@@ -75,7 +105,7 @@ cothread_create(my_entrypoint, NULL, 0,
 Check the following example to see how to create multiple threads:
 [`examples/cothread/many_threads`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/many_threads).
 
-## 3. Detached and non-detached threads
+## 4. Detached and non-detached threads
 
 A non-detached thread runs until completion. When it finishes, the value
 returned by the user function is preserved. The user is responsible for getting
@@ -124,7 +154,7 @@ detached thread with `cothread_get_exit_code()`.
 This is a practical example of using multiple detached threads:
 [`examples/cothread/detached_threads`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/detached_threads).
 
-## 4. Yielding
+## 5. Yielding
 
 The main advantage of multithreaded applications is that loops that hang the
 application until something happens become opportunities to switch to a
@@ -141,7 +171,7 @@ You can't yield from an interrupt handler.
 
 You can yield in three different ways.
 
-### 4.1 Yield without sleep
+### 5.1 Yield without sleep
 
 `cothread_yield()` makes the thread yield, but it doesn't declare any specific
 event to wait for. The scheduling code will resume the thread as soon as it gets
@@ -150,7 +180,7 @@ the chance. If you want the CPU to enter low-power mode, you shouldn't use
 threads that need to wait for a short period of time and they want to let other
 threads to do some work in the meantime.
 
-### 4.2 Yield and wait for an interrupt
+### 5.2 Yield and wait for an interrupt
 
 `cothread_yield_irq()` and `cothread_yield_irq_aux()` make the thread yield and
 sleep until the specified IRQ (or AUX IRQ in the case of ARM7) happens. If the
@@ -238,7 +268,7 @@ the same critical section (section with IRQs disabled) than the code that calls
 `cothread_yield_irq()`. Interrupts aren't re-enabled automatically when a thread
 resumes, the previous interrupt state is presedved.
 
-### 4.3 Yield and wait for a signal
+### 5.3 Yield and wait for a signal
 
 `cothread_yield_signal()` makes the thread yield and sleep until another thread
 sends a signal with the same ID with function `cothread_send_signal()`.
@@ -284,7 +314,7 @@ are ignored instead of keeping track of them.
 If you want to see a more elaborate example, check this:
 [`examples/cothread/wait_for_signal`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/wait_for_signal).
 
-### 4.4 Yield and wait for interrupts or signals
+### 5.4 Yield and wait for interrupts or signals
 
 `cothread_yield_irq_or_signal()` combines the effect of `cothread_yield_irq()`
 and `cothread_yield_signal()`. The thread sleeps until any requested interrupt
@@ -294,7 +324,7 @@ This is useful for threads that can wait for a specific event, but need to have
 a timeout in case the event is never received. The interrupt it waits for can be
 any of the timer interrupts, the VBL interrupt, etc.
 
-## 5. Preemption
+## 6. Preemption
 
 Threads can be paused even without manual calls to the yield functions. Whenever
 an interrupt happens, execution of the current thread stops and the global
@@ -359,7 +389,7 @@ Nested interrupts don't cause threads to be preemted again. Only the top level
 interrupt handler will preempt the current thread and switch to a different one.
 {{< /callout >}}
 
-## 6. Thread priorities
+## 7. Thread priorities
 
 Threads have a priority value which ranges from 127 (maximum priority, it runs
 before any other thread) and -128 (minimum priority, it only runs of no other
@@ -404,7 +434,7 @@ a high-priority thread that yields for the "message received IRQ". In DSWiFi,
 packets are handled in a thread that sleeps until a "WiFi event" interrupt
 happens.
 
-## 7. Thread synchronization devices
+## 8. Thread synchronization devices
 
 There are two thread synchronization devices in libnds: mutexes and semaphores.
 Both of them are used to restrict access to resources used by multiple threads.
@@ -416,7 +446,7 @@ Both of them use `cothread_yield_signal()` and `cothread_send_signal()`
 internally so that a thread doesn't have to waste CPU cycles while waiting for a
 mutex/semaphore to become available.
 
-### 7.1 Mutex
+### 8.1 Mutex
 
 A mutex can be "acquired" or "free", so it's used for resources that only one
 thread can access.
@@ -437,7 +467,7 @@ Check this example to see how to have a producer thread and a consumer thread
 that use a mutex to access a common counter variable:
 [`examples/cothread/comutex`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/comutex).
 
-### 7.2 Semaphore
+### 8.2 Semaphore
 
 A semaphore can be set to allow a specific number of threads to access a
 resource. In practice, it's just a counter that increases whenever the semaphore
@@ -453,7 +483,7 @@ which makes the thread sleep until it can be acquired. You can also use
 `cosema_try_wait()`, which works like in the case of mutexes. When a thread
 stops using the resource it has to call `cosema_signal()`.
 
-## 8. Allocating threads in DTCM and ITCM
+## 9. Allocating threads in DTCM and ITCM
 
 Main RAM is much slower than DTCM and ITCM, so the stack of the main thread is
 placed in DTCM to increase performance of the application significantly. Threads
@@ -502,7 +532,7 @@ it may be a reasonable idea to allocate thread contexts and stacks in ITCM.
 Check the following example to see all possible combinations of the flags:
 [`examples/cothread/stack_in_tcm`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/stack_in_tcm).
 
-## 9. System threads
+## 10. System threads
 
 All applications that use libnds are multithreaded applications (on both the
 ARM9 and ARM7) even if the developer doesn't create any thread. This is a list
@@ -545,7 +575,7 @@ detached threads with a finite lifespan (it's okay to have detached threads that
 never end).
 {{< /callout >}}
 
-## 10. Thread stacks
+## 11. Thread stacks
 
 In order to create a thread you need to know its stack size so that it can be
 allocated in memory. If you pass 0 as stack size to `cothread_create()` it will
