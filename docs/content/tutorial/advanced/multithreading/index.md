@@ -48,12 +48,12 @@ This tutorial chapter doesn't talk about POSIX threads or C threads because
 there's a lot of documentation about them online. Instead, this tutorial only
 talks about the native multithreading API of libnds.
 
-In general, it's better to stick to native threads so that you can take
-advantage of features like sleeping a thread until an interrupt happens (which
-isn't possible with the other APIs). However, you can use native libnds
-functions even when using other multithreading APIs. For example, you could
-create threads and mutexes with `pthread` functions, but use libnds functions to
-sleep until the vertical blanking interrupt happens.
+In general, it's better to stick to libnds native threads as they are faster and
+they take advantage of some hardware features not supported by other APIs. If
+you want to use other APIs, you can still use native libnds thread functions.
+For example, you could create threads and mutexes with `pthread` functions, but
+use `cothread_yield_irq(IRQ_VBLANK)` sleep until the vertical blanking interrupt
+happens.
 
 There are a few examples of how to use POSIX threads in
 [`examples/pthread`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/pthread).
