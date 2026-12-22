@@ -70,6 +70,9 @@ weight: 6
 
   - Other:
 
+    - The `dirent` struct now has custom FAT attr and file size fields to speed
+      up code that scans a directory and tries to get the attributes of each
+      file. @edo9300
     - Fix value of `MODE_4_3D`. Reported by @jonko0493.
     - picolibc retarget locks have been fixed. Recursive locks are still
       recursive, but non-recursive locks are now non-recursive. Also, disable
@@ -78,6 +81,8 @@ weight: 6
       short waits.
     - Use unified syntax in inline assembly by default.
     - Improve descriptions of data cache functions. @Kuratius
+    - Fix range checks for `R_ARM_JUMP24` and `R_ARM_CALL` in `dlopen()`.
+      Reported by @Kuratius and @WarioWare.
     - The unused default timer defines have been removed.
     - Silence warning in `dlmalloc` code.
 
@@ -149,6 +154,8 @@ weight: 6
     - Print information correctly in the example of threads with stacks in ITCM
       and DTCM.
     - Use system tasks to do time slicing instead of a hardware timer.
+    - The device I/O example has been updated to show the changes to add FAT
+      attributes and file size to the `dirent` struct. @edo9300
 
   - Tests:
 
@@ -160,6 +167,8 @@ weight: 6
   - Tutorial:
 
     - Mention POSIX and standard C threads in the multithreading chapter.
+    - The device I/O chapter has been updated to show the changes to add FAT
+      attributes and file size to the `dirent` struct. @edo9300
 
   - Other:
 
