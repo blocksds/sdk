@@ -11,6 +11,7 @@ specific area:
 - `cmake`: How to use CMake to build projects using BlocksDS.
 - `console`: How to use features of the text console of libnds.
 - `cothread`: How to use the co-operative multithreading library of libnds.
+- `cthreads`: How to use standard C threads.
 - `debug`: How to enable and use some debug features of libnds.
 - `demos`: Simple "completed" games, designed to be used as reference.
 - `dsp`: Examples of how to use the DSP of the DSi.
@@ -28,6 +29,7 @@ specific area:
 - `libxm7`: How to use the features of LibXM7.
 - `maxmod`: How to use the features of Maxmod.
 - `peripherals`: Using integrated, Slot-1 and Slot-2 peripherals.
+- `pthread`: How to use POSIX threads.
 - `time`: How to use timers and the RTC.
 - `version`: Check that the installed version of BlocksDS is supported by a project.
 - `video_capture`: Capturing the main engine graphics output and using it later.
