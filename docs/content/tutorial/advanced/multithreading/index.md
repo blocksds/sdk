@@ -41,8 +41,8 @@ Currently, libnds provides three multithreading APIs:
   implemented. Also, it is built on top of `cothread`, so it is slower. This is
   mostly useful if you're porting applications to the DS.
 - `threads.h`: Standard C threads. This library isn't very used in general
-  because it's a lot less complete than `pthread`. The implementation in libnds
-  isn't complete at the moment.
+  because it's a lot less complete than `pthread` and it has worse error
+  reporting. The implementation in libnds is complete.
 
 This tutorial chapter doesn't talk about POSIX threads or C threads because
 there's a lot of documentation about them online. Instead, this tutorial only
@@ -57,6 +57,8 @@ happens.
 
 There are a few examples of how to use POSIX threads in
 [`examples/pthread`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/pthread).
+Also, there are examples of how to use C standard threads in
+[`examples/cthreads`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cthreads).
 
 ## 3. Creating threads
 
