@@ -3,6 +3,172 @@ title: 'Changelog'
 weight: 6
 ---
 
+### Version 2.1.0 (2026-12-XX)
+
+- libnds:
+
+  - Changes to the system counter:
+
+    - It's now initialized by default in the ARM9 (the developer needs to
+      initialize it in the ARM7).
+    - The hardware timer used by the counter is now timer 3 insted of 2. Timer 2
+      is used for the new system counter tasks system.
+
+  - New task system based on the system counter of libnds.
+
+    - It's now possible to use a single timer to handle an arbitrary number of
+      time-based tasks. You can specify the delay for the first occurrence of
+      the task. A callback is called, and the value returned from the callback
+      is the new delay for the next repetition of the task. The new delay can
+      change every repetition of the task, and it can also cancel the repetition
+      of the task.
+    - It's possible to check if a task is active or not, and to remove them
+      manually at any time.
+    - Only one hardware timer is used regardless of how many active tasks there
+      are (in addition to the system counter).
+    - `sleep()` and `usleep()` now use system counter tasks instead of yielding
+      without waiting for any interrupt.
+    - There are helpers to signal semaphores automatically after the specified
+      delay without creating any callback.
+    - Using the hardware timers that the system counter and system counter tasks
+      use breaks all delay-based functions as well as DSWiFi.
+    - A new helper, `initClockIRQSystemTime()` has been implemented. IT setups
+      the RTC update routine using system counter tasks instead of dedicating a
+      full hardware timer for it.
+
+  - POSIX and C standard threads:
+
+    - The partial implementation of the C standard threads has been completed.
+    - POSIX threads have been partially implemented. Non-portable defines and
+      functions are missing, and some functions with very niche use-cases have
+      been left as placeholders.
+
+  - cothread:
+
+    - `comutex_acquire_timeout()` and `cosema_wait_timeout()` have been
+      implemented.
+    - `cothread_exit()` is now public, which has the same effect as returning
+      from a thread entrypoint function.
+    - `cothread_is_detached()` has been implemented.
+    - `cothread_send_signal()` now returns `true` if any thread has received the
+      signal.
+    - Fix mismatch in the prototype of `cothread_create_internal()`, reported by
+      @Kuratius.
+    - In the assembly mutex and semaphore functions use `adr` instead of `mov`
+      to load the return address from `cothread_yield_signal()`. Reported by
+      @WarioWare
+    - Add function `cothread_send_signal_count()` to send a signal only to a
+      specified number of threads that are waiting for it instead of all of
+      them.
+    - Add function `cothread_setup_time_slicing_system_counter()` to do time
+      slicing using system counter tasks instead of dedicating a hardware timer
+      for it.
+    - Initialize all internal wait settings when yielding for IRQs or signals.
+    - Stop using `volatile` internally, it isn't needed.
+    - Some functions are now built as ARM to prevent mode switch from ARM
+      assembly code.
+
+  - Other:
+
+    - Fix value of `MODE_4_3D`. Reported by @jonko0493.
+    - picolibc retarget locks have been fixed. Recursive locks are still
+      recursive, but non-recursive locks are now non-recursive. Also, disable
+      interrupts when doing some steps, and do more error checking in general.
+    - `nanosleep()` has been implemented, but it still needs to be improved for
+      short waits.
+    - Use unified syntax in inline assembly by default.
+    - Improve descriptions of data cache functions. @Kuratius
+    - The unused default timer defines have been removed.
+    - Silence warning in `dlmalloc` code.
+
+- DSWifi:
+
+  - Refactor lwIP integration code:
+
+    - Switch to use libnds system counter tasks instead of hardcoding a hardware
+      timer.
+    - Use the system counter of libnds to get the count of milliseconds passed
+      since boot instead of dedicating a hardware timer for it in DSWiFi.
+    - The documentation has been updated to reflect the changes in timer usage.
+    - In DSi, stop calling `Wifi_TWL_Update()` while the WiFI chip is starting.
+    - Remove unnecessary lwIP includes in DSWiFi code. There are only a few lwIP
+      headers that are thread-safe, so this makes it easier to keep track of
+      what is actually used in each C file of DSWiFi.
+    - The code that integrates lwIP in DSWiFi now actually respects the
+      [documentation of lwIP](https://www.nongnu.org/lwip/2_1_x/multithreading.html).
+      IPv6/DHCP6 functions aren't thread-safe, so DSWiFi acquires the lock
+      manually. Also, RX/TX handling in the ARM9 is now done in the same thread
+      that initializes, updates and deinitializes lwIP.
+    - Disable interrupts properly when manipulating mailboxes and fix some other
+      errors in them.
+
+  - Other:
+
+    - Add compiler memory barriers to functions that write packets to the RX/TX
+      IPC queues.
+    - Copy some missing definitions to the `<netinet/in.h>` header from the lwIP
+      header.
+
+- Maxmod:
+
+  - Fix memory leak when loading data from a soundbank in the filesystem fails.
+    @jonko0493
+
+- mmutil:
+
+  - Add CLI options to override the output format of samples within the limits
+    of what the platform supports. For example, it can force all samples in a DS
+    soundbank to be saved as ADPCM. @Aikku93
+
+- ndstool:
+
+  - Fix a compiler warning.
+
+- SDK:
+
+  - ARM7:
+
+    - Enable the system counter in the ARM7 core in all examples, tests and
+      templates. Also, use a system counter task to increase the seconds count
+      in the RTC instead of using a full hardware timer for it.
+
+  - Examples:
+
+    - Add examples of how to use POSIX threads.
+    - Add examples of how to use standard C threads.
+    - Add examples of how to use system counter tasks.
+    - Add examples of using `usleep()` and `sleep().
+    - Add `Connection: close` to the GET request of all "get website" examples
+      of DSWiFi so that the connection is closed correctly with all servers.
+    - Add example of downloading two websites from two different threads with a
+      connection that uses SSL.
+    - Add an example of a server running on a DS with a python client that runs
+      on the PC, and an example of a client running on a DS with a python server
+      that runs on the PC. They are compatible with each other, so you can
+      connect the DS client to the DS server.
+    - Print information correctly in the example of threads with stacks in ITCM
+      and DTCM.
+    - Use system tasks to do time slicing instead of a hardware timer.
+
+  - Tests:
+
+    - Add a test for acquiring a cothread mutex with timeout.
+    - Fix the description of the `multithreaded_malloc` ROM header.
+    - Add a test for all the POSIX mutex types.
+    - Add a test for all the standard C mutex types.
+
+  - Tutorial:
+
+    - Mention POSIX and standard C threads in the multithreading chapter.
+
+  - Other:
+
+    - In the Makefiles of all libraries, append `CFLAGS` specified at the top of
+      the Makefile after the default `CFLAGS` to allow users to override default
+      settings.
+    - Prevent some potential compiler optimizations by adding options `-fwrapv`
+      and `-fno-strict-aliasing` to some libraries. Reported by @19tracks
+
 ### Version 2.0.2 (2026-12-07)
 
 - libnds:
@@ -2173,7 +2339,7 @@ weight: 6
 - SDK:
 
   - Use the new libnds timer defines in ARM7 templates and examples, as well as
-    in DSWiFI, Maxmod and LibXM7.
+    in DSWiFi, Maxmod and LibXM7.
   - Fixed the orientation of normals for planes in the volumetric shadow
     example. @Mori-TM
   - Improve exit-to-loader test.
@@ -2273,7 +2439,7 @@ weight: 6
   - Transfer of data between DSWiFi and lwIP in the ARM9 has been fixed. The way
     `pbuf` structs were managed was incorrect, and caused frequent assertion
     panic screens.
-  - Some missing defines have been added to public DSWiFI headers.
+  - Some missing defines have been added to public DSWiFi headers.
   - Some settings have been changed in lwIP (for example, to increase the number
     of available simultaneous sockets).
 
