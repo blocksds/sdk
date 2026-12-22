@@ -2,7 +2,7 @@
 //
 // SPDX-FileContributor: Antonio Niño Díaz, 2026
 
-// This example shows how to use a normal mutex with pthread_mutex_t.
+// This test verifies the behaviour of all POSIX mutex types.
 
 #include <errno.h>
 #include <stdio.h>
