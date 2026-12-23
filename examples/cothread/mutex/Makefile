@@ -6,8 +6,8 @@ BLOCKSDS	?= /opt/blocksds/core
 
 # User config
 
-NAME		:= cothread_comutex
-GAME_TITLE	:= Comutex example
+NAME		:= cothread_mutex
+GAME_TITLE	:= Mutex example
 GAME_SUBTITLE	:= Cothread
 
 # Libraries
