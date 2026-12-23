@@ -371,23 +371,29 @@ And the following aren't:
 - videoGL (including the texture loading code).
 - Functions that use the divider and square root hardware accelerators.
 
-Normally libnds only preempts threads when there's an interrupt that some thread
+Normally, libnds only preempts threads when there's an interrupt that some thread
 has enabled to do some real work. However, if you need threads to be interrupted
-more frequently, you can setup a hardware timer to cause time slicing with
-function `cothread_setup_time_slicing()`. In practice, this function sets up a
-timer to cause interrupts regularly, but it doesn't setup a user handler. This
-means that the only thing the interrupt handler does is to save the current
-thread context and load the next thread context. This can be useful in a game
-that has multiple very CPU-heavy AI player thread, like a stragegy game with 2
-or 3 CPU players. Your main thread can handle user input and rendering as usual,
-and the CPU players can run inside threads that have the same priority and that
-need to be preempted regularly so that they all get CPU time.
+more frequently, you can setup a hardware timer to cause periodic interrupts
+that will switch threads more frequently.
 
-Many of the examples use `cothread_setup_time_slicing()` to make things harder
-for libnds and to test that frequent context switches work correctly.
+To do this, call `cothread_setup_time_slicing_system_counter()`. It sets up a
+system counter task that periodically causes hardware timer interrupts without
+needing a full hardware timer for it. You can also use
+`cothread_setup_time_slicing()`, but it's discouraged because you need to
+dedicate a hardware timer for it, and it isn't available for anything else.
+
+Time slicing can be useful in a game that has multiple very CPU-heavy AI player
+thread, like a stragegy game with 2 or 3 CPU players. Your main thread can
+handle user input and rendering as usual, and the CPU players can run inside
+threads that have the same priority and that need to be preempted regularly so
+that they all get CPU time.
+
+Many of the examples use `cothread_setup_time_slicing_system_counter()` to make
+things harder for libnds and to test that frequent context switches work
+correctly.
 
 {{< callout type="tip" >}}
-Nested interrupts don't cause threads to be preemted again. Only the top level
+Nested interrupts don't cause threads to be preempted again. Only the top level
 interrupt handler will preempt the current thread and switch to a different one.
 {{< /callout >}}
 
@@ -465,9 +471,16 @@ can use `comutex_try_acquire()`. This function tries to mark the mutex as
 acquired, but it simply returns `false` if it wasn't possible and `true` if it
 succeeded.
 
+It's also possible to use `comutex_acquire_timeout()` if you want to give up
+after a specified delay. During this time, the thread sleeps and it only wakes
+up if there are changes to the mutex state.
+
 Check this example to see how to have a producer thread and a consumer thread
 that use a mutex to access a common counter variable:
-[`examples/cothread/comutex`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/comutex).
+[`examples/cothread/mutex`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/mutex).
+
+This example is similar, but it acquires the mutex with timeout:
+[`examples/cothread/mutex_timeout`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/mutex_timeout).
 
 ### 8.2 Semaphore
 
@@ -484,6 +497,17 @@ When a thread wants to use the shared resource it needs to use `cosema_wait()`,
 which makes the thread sleep until it can be acquired. You can also use
 `cosema_try_wait()`, which works like in the case of mutexes. When a thread
 stops using the resource it has to call `cosema_signal()`.
+
+It's also possible to use `cosema_wait_timeout()` if you want to give up after a
+specified delay. During this time, the thread sleeps and it only wakes up if
+there are changes to the mutex state.
+
+Check this example to see how to have a producer thread and a consumer thread
+that use a mutex to access a common counter variable:
+[`examples/cothread/semaphore`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/semaphore).
+
+This example is similar, but it acquires the mutex with timeout:
+[`examples/cothread/semaphore_timeout`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/cothread/semaphore_timeout).
 
 ## 9. Allocating threads in DTCM and ITCM
 
