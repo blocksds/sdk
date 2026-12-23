@@ -2,6 +2,8 @@
 #
 # SPDX-FileContributor: Antonio Niño Díaz, 2026
 
+# This script starts a few threads that connect to a TCP server.
+
 import random
 import socket
 import threading
