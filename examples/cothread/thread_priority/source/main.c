@@ -50,6 +50,8 @@ int main(int argc, char **argv)
 
     // Start threads
 
+    comutex_init(&console_mutex);
+
     cothread_t threads[NUM_THREADS];
 
     cothread_t thread_id;

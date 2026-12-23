@@ -85,6 +85,8 @@ int main(int argc, char **argv)
 
     consoleDebugInit(DebugDevice_NOCASH);
 
+    comutex_init(&mutex);
+
     cothread_create(entrypoint_primary, NULL, 0, COTHREAD_DETACHED);
 
     printf("Press START to exit to loader\n\n\n\n");

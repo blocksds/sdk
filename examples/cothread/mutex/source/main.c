@@ -46,6 +46,8 @@ int main(int argc, char **argv)
 
     consoleDebugInit(DebugDevice_NOCASH);
 
+    comutex_init(&mutex);
+
     if (cothread_create(entrypoint_consumer, NULL, 0, COTHREAD_DETACHED) == -1)
     {
         printf("Failed to create consumer\n");
