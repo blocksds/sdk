@@ -3,7 +3,7 @@ title: 'Changelog'
 weight: 6
 ---
 
-### Version 2.1.0 (2026-12-XX)
+### Version 2.1.0 (2026-12-23)
 
 - libnds:
 
@@ -164,6 +164,11 @@ weight: 6
     - In Mbed-TLS examples use non-blocking sockets.
     - The device I/O example has been updated to show the changes to add FAT
       attributes and file size to the `dirent` struct. @edo9300
+    - Rename `cothread/comutex` example to `cothread/mutex` for clarity and add
+      a new `mutex_timeout` example that times out if acquiring the mutex takes
+      too long.
+    - Explicitly initalize all cothread mutexes used in the examples.
+    - Add an example of using cothread semaphores.
 
   - Tests:
 
@@ -171,6 +176,9 @@ weight: 6
     - Fix the description of the `multithreaded_malloc` ROM header.
     - Add a test for all the POSIX mutex types.
     - Add a test for all the standard C mutex types.
+    - Explicitly initalize all cothread mutexes used in the tests.
+    - In the multithreaded malloc test, remove some declarations already present
+      in the headers of libnds.
 
   - Tutorial:
 
