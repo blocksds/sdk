@@ -9,11 +9,6 @@
 
 #include <nds.h>
 
-u8 *getItcmHeapStart(void);
-u8 *getItcmHeapLimit(void);
-u8 *getDtcmHeapStart(void);
-u8 *getDtcmHeapLimit(void);
-
 static bool is_in_dtcm_heap(void *p, size_t size)
 {
     uintptr_t addr = (uintptr_t)p;
