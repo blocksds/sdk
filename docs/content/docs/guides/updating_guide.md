@@ -49,7 +49,7 @@ git config --global --unset url.https://codeberg.org/blocksds/.insteadOf
   (streaming audio with Maxmod + DSWiFi + `initClockIRQTimer()`).
 
 - In the ARM7, call `systemCounterSetup()` after `irqInit()`. Also, switch to
-  using `initClockIRQSystemTime()` instead of `initClockIRQTimer()`.
+  using `initClockIRQSystemTask()` instead of `initClockIRQTimer()`.
 
 - In the ARM9, use `cothread_setup_time_slicing_system_counter()` instead of
   `cothread_setup_time_slicing().
