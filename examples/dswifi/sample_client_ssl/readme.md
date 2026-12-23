@@ -3,7 +3,7 @@
 This example shows how to run a TCP client on the DS that connects with SSL to a
 server written in python.
 
-1. Generate the public certificate and private key
+## 1. Generate the public certificate and private key
 
 Run:
 
@@ -19,7 +19,7 @@ DS application can use it.
 The private key is only needed by the server (the Python script), and the public
 certificate is needed by the server and the client.
 
-2. Build the NDS ROM
+## 2. Build the NDS ROM
 
 You can build the release version of this example with:
 
@@ -33,7 +33,7 @@ or the debug version with debug logs from the ARM7 with:
 make DEBUG=1
 ```
 
-3. Run the demo
+## 3. Run the demo
 
 Start the server:
 
