@@ -165,6 +165,13 @@ static void getWebsiteSSL(const char *certs, const char *host, const char *path)
 
     mbedtls_ssl_set_bio(&ssl, &server_fd, mbedtls_net_send, mbedtls_net_recv, NULL);
 
+    ret = mbedtls_net_set_nonblock(&server_fd);
+    if (ret != 0)
+    {
+        mbedtls_printf(" Set nonblock error! ret = %d\n", ret);
+        goto exit;
+    }
+
     // 4. Handshake
 
     printf("- Doing SSL/TLS handshake\n");

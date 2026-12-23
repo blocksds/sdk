@@ -202,6 +202,16 @@ static void getWebsiteSSL(PrintConsole *con, const char *certs,
 
     mbedtls_ssl_set_bio(&ssl, &server_fd, mbedtls_net_send, mbedtls_net_recv, NULL);
 
+    ret = mbedtls_net_set_nonblock(&server_fd);
+    if (ret != 0)
+    {
+        comutex_acquire(&mutex);
+        consoleSelect(con);
+        mbedtls_printf(" Set nonblock error! ret = %d\n", ret);
+        comutex_release(&mutex);
+        goto exit;
+    }
+
     // 4. Handshake
 
     comutex_acquire(&mutex);
