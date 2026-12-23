@@ -1,0 +1,32 @@
+[req]
+distinguished_name = req_distinguished_name
+req_extensions = v3_req
+
+[req_distinguished_name]
+countryName = GB
+countryName_default = GB
+stateOrProvinceName = Cambridgeshire
+stateOrProvinceName_default = Cambridgeshire
+localityName = Cambridge
+localityName_default = Cambridge
+organizationName = BlocksDS
+organizationName_default = BlocksDS
+organizationalUnitName = Examples
+organizationalUnitName_default = Examples
+commonName = __SERVER_HOSTNAME__
+commonName_default = __SERVER_HOSTNAME__
+commonName_max = 64
+
+[v3_req]
+# The certificate isn't a Certificate Authority
+basicConstraints = CA:FALSE
+keyUsage = digitalSignature
+extendedKeyUsage = serverAuth
+subjectAltName = @alt_names
+
+[alt_names]
+DNS.1 = ${req_distinguished_name::commonName}
+#DNS.2 =
+#DNS.3 =
+#DNS.4 =
+#DNS.5 =

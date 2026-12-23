@@ -3,5 +3,6 @@
 build
 compile_commands.json
 
-# Ignore the certificates generated for each specific user
+# Ignore the configuration and certificates generated for each specific user
+openssl.conf
 *.pem

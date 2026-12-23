@@ -9,15 +9,23 @@ ip a
 echo "********************************"
 
 echo "Please, type the hostname or IP of the computer that will run the server:"
-read SERVER_IP
+read SERVER_HOSTNAME
 
-echo "Generating certificate for: [$SERVER_IP]"
+echo "Generating certificate for: [$SERVER_HOSTNAME]"
 
-# Command obtained from: https://letsencrypt.org/docs/certificates-for-localhost
+sed "s/__SERVER_HOSTNAME__/$SERVER_HOSTNAME/g" openssl.conf.template > openssl.conf
 
-openssl req -x509 -out cert.pem -keyout key.pem \
-   -newkey rsa:4096 -nodes -sha256 \
-   -subj '/CN=localhost' -extensions EXT -config <( \
-   printf "[dn]\nCN=$SERVER_IP\n[req]\ndistinguished_name = dn\n[EXT]\nsubjectAltName=DNS:$SERVER_IP\nkeyUsage=digitalSignature\nextendedKeyUsage=serverAuth")
+# Generate private key
+openssl genrsa -out certs/root_key.pem 4096
 
-cp cert.pem nitrofs/cert.pem
+# Generate certificate request
+openssl req -new -subj '/CN=localhost' -config ./openssl.conf \
+    -key certs/root_key.pem -out certs/root_csr.pem
+
+# Generate certificate (valid for a year)
+openssl x509 -req -days 365 -extensions v3_req -extfile openssl.conf \
+    -in certs/root_csr.pem -signkey certs/root_key.pem -out certs/root_cert.pem
+
+cp certs/root_key.pem key.pem
+cp certs/root_cert.pem nitrofs/cert.pem
+cp certs/root_cert.pem cert.pem
