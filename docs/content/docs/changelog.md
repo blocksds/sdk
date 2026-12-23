@@ -67,6 +67,11 @@ weight: 6
     - Stop using `volatile` internally, it isn't needed.
     - Some functions are now built as ARM to prevent mode switch from ARM
       assembly code.
+    - Restore IRQ state in `comutex_acquire()` and `cosema_wait()` instead of
+      always enabling them. @WarioWare
+    - Fix a memory leak in which the context of a thread wouldn't be freed when
+      the thread ended (but the stack would be freed).
+    - Make FatFs callback `ff_mutex_take()` time out insted of waiting forever.
 
   - Other:
 
@@ -147,13 +152,16 @@ weight: 6
       of DSWiFi so that the connection is closed correctly with all servers.
     - Add example of downloading two websites from two different threads with a
       connection that uses SSL.
-    - Add an example of a server running on a DS with a python client that runs
-      on the PC, and an example of a client running on a DS with a python server
-      that runs on the PC. They are compatible with each other, so you can
-      connect the DS client to the DS server.
+    - Add an example of a non-SSL server running on a DS with a python client
+      that runs on the PC, and an example of a client running on a DS with a
+      python server that runs on the PC. They are compatible with each other, so
+      you can connect the DS client to the DS server.
+    - Add an example of a SSL client running on a DS with a python server that
+      runs on the PC.
     - Print information correctly in the example of threads with stacks in ITCM
       and DTCM.
     - Use system tasks to do time slicing instead of a hardware timer.
+    - In Mbed-TLS examples use non-blocking sockets.
     - The device I/O example has been updated to show the changes to add FAT
       attributes and file size to the `dirent` struct. @edo9300
 
