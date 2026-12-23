@@ -175,6 +175,13 @@ The code used to communicate with other devices is just standard C code, so you
 should be able to find books and tutorials of how to communicate between
 different devices using C sockets.
 
+And there are two examples of how to create a TCP client and a TCP client. They
+come with Python scripts that can act as client and server so that you can
+experiment with clients or servers on PC or DS:
+
+- [`examples/dswifi/sample_client`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/dswifi/sample_client)
+- [`examples/dswifi/sample_server`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/dswifi/sample_server)
+
 ## 5. Encrypted online communcations
 
 The previous section has talked about how to communicate without encryption (the
@@ -194,6 +201,16 @@ TLS encryption:
 
 - [`examples/dswifi/get_website_ssl`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/dswifi/get_website_ssl)
 - [`examples/dswifi/get_website_libcurl`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/dswifi/get_website_libcurl)
+
+This is an example of downloading two different websites from two threads:
+
+- [`examples/dswifi/get_website_ssl_multithreading`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/dswifi/get_website_ssl_multithreading)
+
+And this is an example of having a DS client that connects to a Python server
+using a self-signed certificate. This is similar to what a game server would do
+to secure communications between game clients and the server:
+
+- [`examples/dswifi/sample_client_ssl`](https://codeberg.org/blocksds/sdk/src/branch/master/examples/dswifi/sample_client_ssl)
 
 Please, check the Makefile of the examples to see how to link the libraries with
 the examples.

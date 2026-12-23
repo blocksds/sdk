@@ -5,6 +5,12 @@ server written in python.
 
 ## 1. Generate the public certificate and private key
 
+Note: This isn't an ideal way to configure a certificate. Normally you would
+create a certificate chain so that you can replace leaf certificates if they are
+compromised (without affecting the root certificate). However, this is out of
+scope for this example at the moment. It creates a single certificate, which is
+good enough for this example.
+
 Run:
 
 ```sh
