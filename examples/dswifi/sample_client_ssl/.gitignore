@@ -1,0 +1,7 @@
+*.nds
+*.sav
+build
+compile_commands.json
+
+# Ignore the certificates generated for each specific user
+*.pem
