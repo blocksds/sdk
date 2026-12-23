@@ -32,7 +32,7 @@ weight: 6
       delay without creating any callback.
     - Using the hardware timers that the system counter and system counter tasks
       use breaks all delay-based functions as well as DSWiFi.
-    - A new helper, `initClockIRQSystemTime()` has been implemented. IT setups
+    - A new helper, `initClockIRQSystemTime()` has been implemented. It sets up
       the RTC update routine using system counter tasks instead of dedicating a
       full hardware timer for it.
 

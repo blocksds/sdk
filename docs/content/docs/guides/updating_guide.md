@@ -34,6 +34,29 @@ git config --global --unset url.ssh://git@codeberg.org/blocksds/.insteadOf
 git config --global --unset url.https://codeberg.org/blocksds/.insteadOf
 ```
 
+### Upgrading to BlocksDS 2.1.0
+
+- Hardware timer 3 for the system counter of libnds and hardware timer 2 for
+  system counter tasks. This is the case for both the ARM7 and the ARM9. They
+  are required for things like mutexes with timeouts, `sleep()` and DSWiFi. If
+  you don't use them, you don't need to make any changes to your code. If you
+  use them, you'll need to use hardware timers 0 and 1 instead. If you need more
+  hardware timers, consider using system counter tasks to replace what you were
+  using some hardware timers for.
+
+  This is needed because many libraries require to use timers, and currently
+  there is no way to share them. Some ARM7 setups weren't even possible before
+  (streaming audio with Maxmod + DSWiFi + `initClockIRQTimer()`).
+
+- In the ARM7, call `systemCounterSetup()` after `irqInit()`. Also, switch to
+  using `initClockIRQSystemTime()` instead of `initClockIRQTimer()`.
+
+- In the ARM9, use `cothread_setup_time_slicing_system_counter()` instead of
+  `cothread_setup_time_slicing().
+
+- `comutex_acquire()` and `cosema_wait()` no longer enable IRQs in CPSR when
+  they return, they preserve the state of CPSR instead.
+
 ### Upgrading to BlocksDS 2.0.2
 
 - Resuming a thread after a yield no longer forcefully enables interupts in
