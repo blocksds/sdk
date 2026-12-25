@@ -5,6 +5,7 @@ libnds.
 
 - `detached_threads`: Creates detached threads that don't require manual cleanup when they end.
 - `many_threads`: How to create many threads with preemptive multithreading.
+- `message_queue`: Usage of message queues from different threads.
 - `mutex`: Usage of mutexes with threads.
 - `mutex_timeout`: Usage of mutexes with timeouts.
 - `stack_in_tcm`: Creates threads with their context and stack in ITCM/DTCM.
