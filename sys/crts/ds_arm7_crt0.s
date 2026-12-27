@@ -103,8 +103,8 @@ NotTWL:
     ldreq   r0, =__twl_end__
 
     // r1 = heap end
-    ldrne   r1, =(0x03800000 + 64 * 1024) // End of iwram
-    ldreq   r1, =(0x03000000 + 256 * 1024) // End of twl_iwram
+    ldrne   r1, =__iwram_top     // End of IWRAM
+    ldreq   r1, =__twl_iwram_top // End of TWL IWRAM
 
     ldr     r2, =fake_heap_start
     str     r0, [r2]

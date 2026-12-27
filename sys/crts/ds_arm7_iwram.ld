@@ -49,8 +49,11 @@ MEMORY {
     twl_iwram : ORIGIN = 0x03000000, LENGTH = 256K
 }
 
-__iwram_start	=	ORIGIN(iwram);
-__iwram_top	=	ORIGIN(iwram) + LENGTH(iwram);
+__iwram_start       = ORIGIN(iwram);
+__iwram_top         = ORIGIN(iwram) + LENGTH(iwram);
+
+__twl_iwram_start   = ORIGIN(twl_iwram);
+__twl_iwram_top     = ORIGIN(twl_iwram) + LENGTH(twl_iwram);
 
 __sp_irq	=	__iwram_top - __iwram_reserved_size;
 __sp_svc	=	__sp_irq - __irq_stack_size;
