@@ -101,7 +101,6 @@ int main(int argc, char **argv)
             goto end;
         }
     }
-    free(p);
 
     printf("\n");
 
@@ -148,13 +147,45 @@ int main(int argc, char **argv)
         }
     }
 
+    consoleSelect(&topScreen);
+
+    consoleSetColor(&topScreen, CONSOLE_LIGHT_YELLOW);
+
+    printf("\n");
+    printf("Press A to continue\n");
+    printf("\n");
+
+    while (1)
+    {
+        swiWaitForVBlank();
+
+        scanKeys();
+
+        uint32_t keys_down = keysDown();
+        if (keys_down & KEY_A)
+            break;
+    }
+
+    consoleSetColor(&topScreen, CONSOLE_LIGHT_GREEN);
+
+    consoleArm7Setup(&topScreen, 1024);
+
+    fifoSendValue32(FIFO_USER_01, 0);
+    fifoWaitValue32(FIFO_USER_01);
+    uint8_t result = fifoGetValue32(FIFO_USER_01);
+
+    consoleSetColor(&topScreen, CONSOLE_DEFAULT);
+
+    if (result == 0)
+        goto end;
+
     // End of tests
 
     fprintf(stderr, "[TEST] Success\n");
 
 end:
 
-    consoleSelect(&topScreen);
+    consoleSetColor(&topScreen, CONSOLE_LIGHT_YELLOW);
 
     printf("\n");
     printf("Press START to exit\n");
