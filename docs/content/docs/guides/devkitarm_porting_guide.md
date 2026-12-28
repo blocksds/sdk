@@ -183,7 +183,32 @@ To cut down on RAM, code size and complexity, BlocksDS omits the `devoptab`
 interface. As homebrew does not generally need to modify the device list,
 this should not affect them.
 
-### 4. Integer versions of stdio.h functions
+### 4. Restrictions to hardware timers
+
+Since version 2.1.0 of BlocksDS hardware timers 2 and 3 are reserved by libnds.
+
+Hardware timer 3 for the system counter of libnds and hardware timer 2 for
+system counter tasks. This is the case for both the ARM7 and the ARM9. They are
+required for things like mutexes with timeouts, `sleep()` and DSWiFi. If you
+don't use them, you don't need to make any changes to your code. If you use
+them, you'll need to use hardware timers 0 and 1 instead. If you need more
+hardware timers, consider using system counter tasks to replace what you were
+using some hardware timers for.
+
+This is needed because many libraries require to use timers, and currently there
+is no way to share them. Some ARM7 setups weren't even possible before
+(streaming audio with Maxmod + DSWiFi + `initClockIRQTimer()`).
+
+### 5. Multithreading
+
+Since version 2.0.0 of BlocksDS preemptive multithreading is required by libnds
+to manage some basic system services like filesystem access, WiFi and FIFO
+communications between the ARM9 and ARM7. Old devkitARM applications are
+single-threaded, so this change shouldn't affect how the application behaves
+(thread changes should feel like IRQ handlers to your application), but it's
+good to keep it in mind.
+
+### 6. Integer versions of stdio.h functions
 
 The `newlib` C library provides faster and smaller integer versions of `stdio.h`
 functions, such as `iprintf()` or `siscanf()`. These are not provided by
@@ -200,7 +225,7 @@ compatibility reasons, the float-compatible versions are provided.
 `picolibc`'s printf/scanf replacement functionality is documented further in
 [the optimization guide](../optimization_guide).
 
-### 5. libnds touch screen and keyboard handling
+### 7. libnds touch screen and keyboard handling
 
 `scanKeys()` updates the internal state of the key handling code. This is then
 used by `keysHeld()` and `keysDown()`.
@@ -243,7 +268,7 @@ touch screen. This forces the developer to call `scanKeys()`, but it also
 ensures that there are no race conditions, as `scanKeys()` will read all the
 state atomically.
 
-### 6. Updating legacy devkitARM homebrew
+### 8. Updating legacy devkitARM homebrew
 
 Occasionally, various components of the devkitARM toolchain introduced breaking
 changes of their own, which lead to the unfortunate situation of homebrew being
@@ -251,7 +276,7 @@ stuck on legacy, buggier and less reliable versions of toolchains. These issues
 also need to be resolved before updating to BlocksDS. Some known issues and their
 remedies are documented here; note that this list is not exhaustive.
 
-#### 6.1 Removed functions
+#### 8.1 Removed functions
 
 During its history, many libnds functions have been removed and replaced by new
 ones. For example, `glIdentity()` was removed in favour of `glLoadIdentity()`.
@@ -268,7 +293,7 @@ of the devkitPro git repository.
 There is a also a version of the CVS repository converted to git
 [in this Codeberg repository](https://codeberg.org/SkyLyrac/ndslib-archive).
 
-#### 6.2 ARM7 changes
+#### 8.2 ARM7 changes
 
 In libnds, while the ARM9 initializes console hardware in a separate function
 called before `main()`, the ARM7 does so as part of its code. Over time, these
@@ -280,14 +305,14 @@ When updating old homebrew with custom ARM7 binaries, it is recommended to study
 the latest version of [the default ARM7 binary](https://codeberg.org/blocksds/sdk/src/branch/master/sys/arm7)
 to apply any necessary changes.
 
-#### 6.3 Replacing IPC with FIFO
+#### 8.3 Replacing IPC with FIFO
 
 Many old libnds-based homebrew extend the `TransferRegion` memory area to facilitate
 communication between the ARM9 and ARM7 CPUs. With the introducion of the FIFO
 message queue system, this approach is discouraged for message/command passing.
 For sharing buffers, one can use the FIFO system to send pointers to main RAM.
 
-#### 6.4 Legacy register names
+#### 8.4 Legacy register names
 
 Old versions of libnds used alternate name defines for the DS console's memory
 mapped registers. They are primarily distinguished by not having the `REG_`
@@ -298,7 +323,7 @@ A translation table is provided in `#include <nds/registers_alt.h>`; this can
 be used as a stopgap to compile the project and update all uses of legacy
 register names.
 
-#### 6.5 New assembly function definition syntax
+#### 8.5 New assembly function definition syntax
 
 For ARM/Thumb interwork (calling ARM functions from Thumb and vice versa) to work
 correctly in more recent versions of the GNU toolchain, functions must be
@@ -331,7 +356,7 @@ BEGIN_ASM_FUNC myFunction
    // code
 ```
 
-#### 6.6 Memory layout changes
+#### 8.6 Memory layout changes
 
 Hardcoding areas at the end of RAM at `0x27FFFFF` is not compatible with
 the DSi, as it has more than 8 MB of RAM. Using `0x2FFFFFF` works on both
@@ -346,7 +371,7 @@ Note that, as all accesses omit the ARM9 cache on the ARM7 CPU, it is
 recommended to send pointers to it which have not been processed by
 `memUncached()`.
 
-#### 6.7 Other changes
+#### 8.7 Other changes
 
 * `irqInit()` is now called on the ARM9 CPU before `main()`. As the FIFO
   system registers its own IRQ handlers, and `irqInit()` clears them,
@@ -360,7 +385,7 @@ recommended to send pointers to it which have not been processed by
 * GCC 14 and above consider as errors some situations which were previously treated as warnings,
   such as implicit function definitions. More information is available [here](https://gcc.gnu.org/gcc-14/porting_to.html).
 
-### 7. Projects using `devoptab`
+### 9. Projects using `devoptab`
 
 The `devoptab` interface is a custom interface present in the newlib fork of
 devkitPro, available from `<sys/iosupport.h>`. You can check the code
