@@ -47,7 +47,7 @@ MEMORY {
     vram : ORIGIN = 0x06000000, LENGTH = 256K
 
     twl_ewram : ORIGIN = 0x02e80000, LENGTH = 512K - 64K
-    twl_iwram : ORIGIN = 0x03000000, LENGTH = 256K
+    twl_iwram : ORIGIN = 0x037C0000, LENGTH = 256K - __shared_wram_size
 }
 
 __iwram_start       = ORIGIN(iwram);

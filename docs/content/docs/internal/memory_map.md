@@ -242,8 +242,10 @@ configure NWRAM. `MBK9` can disable access to registers `MBK1` to `MBK5`, the
 same registers that enable or disable the new WRAM banks.
 
 Nintendo seems to use the convention that WRAM-A is always mapped to the ARM7,
-and it's mapped to address 0x3000000. This is reliable enough that libnds uses
-the same convention and always allocates WRAM-A to the ARM7 at the same address.
+and it's mapped either to address 0x3000000 for cart games, or to address
+0x37C0000 for DSiWare. Given that the commonly used execution environment is
+under a dsiware exploit, libnds uses the DSiWare convention and always
+allocates WRAM-A to the ARM7 at the address 0x37C0000.
 
 However, WRAM-B and C don't seem to have any specific convention (and they need
 to be allocated to the DSP if the DSP is used) so there isn't any specific
