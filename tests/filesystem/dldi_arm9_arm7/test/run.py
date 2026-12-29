@@ -5,7 +5,7 @@
 import blocksds_testing as bt
 
 from itertools import repeat
-from libretro import JoypadState, UnformattedLogDriver
+from libretro import JoypadState, LoggerLogDriver
 
 bt.delete_all_screenshots()
 
@@ -34,7 +34,7 @@ user_options = {
     "melonds_console_mode": "ds",
 }
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), generate_input_arm7, log_driver, user_options,
                       user_dldi_root='test/dldi_root',
                       user_dsi_sd_image='test/dsi_sd_root.img') as session:
@@ -44,7 +44,7 @@ with bt.session_start(bt.find_rom(), generate_input_arm7, log_driver, user_optio
 
     bt.assert_no_errors_in_logs(log_driver)
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), generate_input_arm9, log_driver, user_options,
                       user_dldi_root='test/dldi_root',
                       user_dsi_sd_image='test/dsi_sd_root.img') as session:

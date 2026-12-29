@@ -5,7 +5,7 @@
 import blocksds_testing as bt
 
 from itertools import repeat
-from libretro import JoypadState, UnformattedLogDriver
+from libretro import JoypadState, LoggerLogDriver
 
 def generate_input():
     yield from repeat(0, 30)
@@ -14,7 +14,7 @@ def generate_input():
 
 user_options = { "melonds_console_mode": "dsi" }
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), generate_input, log_driver, user_options) as session:
     test_ok = False
 
@@ -29,7 +29,7 @@ with bt.session_start(bt.find_rom(), generate_input, log_driver, user_options) a
 
 user_options = { "melonds_console_mode": "ds" }
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), generate_input, log_driver, user_options) as session:
     test_ok = False
 

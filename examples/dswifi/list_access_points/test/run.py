@@ -4,13 +4,13 @@
 
 import blocksds_testing as bt
 
-from libretro import UnformattedLogDriver
+from libretro import LoggerLogDriver
 
 bt.delete_all_screenshots()
 
 user_options = { "melonds_console_mode": "dsi" }
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), None, log_driver, user_options) as session:
     bt.session_run_frames(session, 60)
     res_1 = bt.save_screenshot(session, 'result_1.png')
@@ -19,7 +19,7 @@ with bt.session_start(bt.find_rom(), None, log_driver, user_options) as session:
 
 user_options = { "melonds_console_mode": "ds" }
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), None, log_driver, user_options) as session:
     bt.session_run_frames(session, 60)
     res_2 = bt.save_screenshot(session, 'result_2.png')

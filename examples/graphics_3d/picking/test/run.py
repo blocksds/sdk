@@ -5,7 +5,7 @@
 import blocksds_testing as bt
 
 from itertools import repeat
-from libretro import JoypadState, Pointer, UnformattedLogDriver
+from libretro import JoypadState, Pointer, LoggerLogDriver
 
 bt.delete_all_screenshots()
 
@@ -34,7 +34,7 @@ def generate_input():
     yield from repeat(Pointer(*bt.touch(165, 115), True), 8)
     yield from repeat(0, 2)
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), generate_input, log_driver) as session:
     bt.session_run_frames(session, 10)
     do_screenshot(session)

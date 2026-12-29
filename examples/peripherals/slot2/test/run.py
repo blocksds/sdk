@@ -5,7 +5,7 @@
 import blocksds_testing as bt
 
 from itertools import repeat
-from libretro import UnformattedLogDriver
+from libretro import LoggerLogDriver
 
 bt.delete_all_screenshots()
 
@@ -25,7 +25,7 @@ user_options = {
     "melonds_slot2_device": "expansion-pak" # Official Opera Slot-2 RAM
 }
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), None, log_driver, user_options) as session:
     bt.session_run_frames(session, 20)
     do_screenshot(session)
@@ -39,7 +39,7 @@ user_options = {
     "melonds_slot2_device": "rumble-pak" # DS Rumble Pak
 }
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), None, log_driver, user_options) as session:
     bt.session_run_frames(session, 20)
     do_screenshot(session)
@@ -61,7 +61,7 @@ user_options = {
     "melonds_solar_sensor_host_sensor": "enabled",
 }
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), None, log_driver, user_options,
                       sensor=generate_sensor_readings) as session:
     bt.session_run_frames(session, 25)

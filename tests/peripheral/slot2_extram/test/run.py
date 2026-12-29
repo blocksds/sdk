@@ -5,7 +5,7 @@
 import blocksds_testing as bt
 import itertools
 
-from libretro import UnformattedLogDriver
+from libretro import LoggerLogDriver
 
 bt.delete_all_screenshots()
 
@@ -14,7 +14,7 @@ user_options = {
     "melonds_slot2_device": "expansion-pak" # Official Opera Slot-2 RAM
 }
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), None, log_driver, user_options) as session:
     # Don't wait for the timing tests to end, they can't be used as reference
     bt.session_run_frames(session, 20)

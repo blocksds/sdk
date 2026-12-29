@@ -5,7 +5,7 @@
 import blocksds_testing as bt
 
 from itertools import repeat
-from libretro import JoypadState, UnformattedLogDriver
+from libretro import JoypadState, LoggerLogDriver
 
 bt.delete_all_screenshots()
 
@@ -34,13 +34,13 @@ def generate_input_R():
 
 user_options = { "melonds_console_mode": "dsi" } # ds, dsi, auto
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), generate_input_L, log_driver, user_options) as session:
     bt.session_run_frames(session, 480)
     do_screenshot(session)
     bt.assert_no_errors_in_logs(log_driver)
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), generate_input_R, log_driver, user_options) as session:
     bt.session_run_frames(session, 480)
     do_screenshot(session)
@@ -50,13 +50,13 @@ with bt.session_start(bt.find_rom(), generate_input_R, log_driver, user_options)
 
 user_options = { "melonds_console_mode": "ds" }
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), generate_input_L, log_driver, user_options) as session:
     bt.session_run_frames(session, 480)
     do_screenshot(session)
     bt.assert_no_errors_in_logs(log_driver)
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), generate_input_R, log_driver, user_options) as session:
     bt.session_run_frames(session, 480)
     do_screenshot(session)

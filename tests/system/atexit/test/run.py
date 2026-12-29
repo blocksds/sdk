@@ -5,7 +5,7 @@
 import blocksds_testing as bt
 
 from itertools import repeat
-from libretro import JoypadState, UnformattedLogDriver
+from libretro import JoypadState, LoggerLogDriver
 
 rom_path = bt.find_rom()
 bt.delete_all_screenshots()
@@ -20,13 +20,13 @@ def generate_input_end():
     yield from repeat(JoypadState(start=True), 10)
     yield from repeat(0, 20)
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(rom_path, generate_input_exit, log_driver) as session:
     bt.session_run_frames(session, 50)
     res_1 = bt.save_screenshot(session, 'result_1.png')
     bt.assert_no_errors_in_logs(log_driver)
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(rom_path, generate_input_end, log_driver) as session:
     bt.session_run_frames(session, 50)
     res_2 = bt.save_screenshot(session, 'result_2.png')

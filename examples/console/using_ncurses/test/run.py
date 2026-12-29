@@ -5,7 +5,7 @@
 import blocksds_testing as bt
 
 from itertools import repeat
-from libretro import JoypadState, Pointer, UnformattedLogDriver
+from libretro import JoypadState, Pointer, LoggerLogDriver
 
 bt.delete_all_screenshots()
 
@@ -91,7 +91,7 @@ def run_the_test(font_size):
     global current_font
     current_font = font_size
 
-    log_driver = UnformattedLogDriver()
+    log_driver = LoggerLogDriver()
     with bt.session_start(bt.find_rom(), generate_input, log_driver) as session:
         bt.session_run_frames(session, 40)
 

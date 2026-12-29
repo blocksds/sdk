@@ -4,11 +4,11 @@
 
 import blocksds_testing as bt
 
-from libretro import UnformattedLogDriver
+from libretro import LoggerLogDriver
 
 bt.delete_all_screenshots()
 
-log_driver = UnformattedLogDriver()
+log_driver = LoggerLogDriver()
 with bt.session_start(bt.find_rom(), None, log_driver) as session:
     bt.session_run_frames(session, 800)
     res_1 = bt.save_screenshot(session, 'result.png')
