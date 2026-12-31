@@ -52,9 +52,7 @@ _start:
 
     // Copy ARM7 binary from LMA to VMA (Main RAM to WRAM)
 
-    adr     r0, arm7lma // Calculate ARM7 LMA
-    ldr     r1, [r0]
-    add     r1, r1, r0
+    ldr     r1, =__arm7_lma__
     ldr     r2, =__arm7_start__
     ldr     r3, =__arm7_size__
     bl      CopyMem
@@ -66,9 +64,6 @@ _start:
     bx      r4
 
     // The code should never return here
-
-arm7lma:
-    .word   __arm7_lma__ - .
 
 // -----------------------------------------------------------------------------
 // Copy memory
