@@ -190,6 +190,8 @@ ClrLoop:
     bne     ClrLoop
     bx      lr
 
+#ifndef VRAM_OR_IWRAM
+
 // -----------------------------------------------------------------------------
 // Copy memory
 //  r1 = Source Address
@@ -209,6 +211,8 @@ CIDLoop:
     subs    r3, r3, #4
     bne     CIDLoop
     bx      lr
+
+#endif // VRAM_OR_IWRAM
 
     .balign 4
     .pool
