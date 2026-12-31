@@ -13,7 +13,7 @@
 
 _start:
 
-    mov     r0, #0x04000000 // IME = 0;
+    mov     r0, #0x04000000 // IME = 0
     str     r0, [r0, #0x208]
 
     mov     r0, #0x12       // Switch to IRQ Mode
@@ -54,13 +54,12 @@ _start:
 
 #else // #ifdef VRAM_OR_IWRAM
 
-    // VRAM and IWRAM linkerscripts don't use TWL sections
-
     bl      __sync_start
 
 #endif // VRAM_OR_IWRAM
 
-    ldr     r0, =__bss_start__  // Clear BSS section to 0x00
+    // Clear BSS section to 0x00
+    ldr     r0, =__bss_start__
     ldr     r1, =__bss_size__
     bl      ClearMem
 
@@ -77,13 +76,17 @@ _start:
 
 #ifndef VRAM_OR_IWRAM
 
-    ldr     r1, =0x02ffe1d8     // Get ARM7i LMA from header
+    // VRAM and IWRAM linkerscripts don't use TWL sections
+
+    // Load ARM7i data
+    ldr     r1, =(0x2FFE000 + 0x1D8) // Get ARM7i LMA from header
     ldr     r1, [r1]
     ldr     r2, =__arm7i_start__
     ldr     r3, =__arm7i_size__
     bl      CopyMem
 
-    ldr     r0, =__twl_bss_start__  // Clear TWL BSS section to 0x00
+    // Clear TWL BSS section to 0x00
+    ldr     r0, =__twl_bss_start__
     ldr     r1, =__twl_bss_size__
     bl      ClearMem
 
@@ -158,6 +161,8 @@ __sync_start:
 
     mov     r9, #(0xD << 8)
     str     r9, [r12, #0x180] // Send 0xD to the ARM9
+
+    // Fallthrough
 
     // Wait until the ARM9 changes the previously sent 0xC. In place of that
     // 0xC, it will send the result of reading SCFG_A9ROM
