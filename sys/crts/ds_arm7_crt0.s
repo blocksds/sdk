@@ -35,26 +35,13 @@ _start:
 
 #ifndef VRAM_OR_IWRAM
 
-    adr     r1, __sync_start    // Perform ARM7<->ARM9 sync code
-    ldr     r2, =__arm7_start__
-    mov     r3, #(__sync_end - __sync_start)
-    mov     r8, r2
-    bl      CopyMem
-    mov     r3, r8
-    bl      _blx_r3_stub
-
-    // Copy arm7 binary from LMA to VMA (EWRAM to IWRAM)
-
-    adr     r0, arm7lma         // Calculate ARM7 LMA
+    // Copy ARM7 binary from LMA to VMA (Main RAM to WRAM)
+    adr     r0, arm7lma // Calculate ARM7 LMA
     ldr     r1, [r0]
     add     r1, r1, r0
     ldr     r2, =__arm7_start__
     ldr     r3, =__arm7_size__
     bl      CopyMem
-
-#else // #ifdef VRAM_OR_IWRAM
-
-    bl      __sync_start
 
 #endif // VRAM_OR_IWRAM
 
@@ -62,6 +49,9 @@ _start:
     ldr     r0, =__bss_start__
     ldr     r1, =__bss_size__
     bl      ClearMem
+
+    // Synchronize with the ARM9
+    bl      __sync_start
 
     mov     r0, #1
     // In r10, bit 0 is debugger flag, bit 1 is DSi mode flag.
@@ -179,7 +169,6 @@ IPCSync:
     cmp     r10, r9
     bne     IPCSync
     bx      lr
-__sync_end:
 
 // -----------------------------------------------------------------------------
 // Clear memory to 0x00
