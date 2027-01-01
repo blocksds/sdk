@@ -163,7 +163,7 @@ int main(int argc, char *argv[])
     // regularly. The task simply adds one second every time, it doesn't read
     // the date. Reading the RTC is very slow, so it's a bad idea to do it
     // frequently.
-    initClockIRQSystemTimer();
+    initClockIRQSystemTask();
 
     // Now that the FIFO is setup we can start sending input data to the ARM9.
     irqSet(IRQ_VBLANK, vblank_handler);
