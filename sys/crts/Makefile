@@ -46,8 +46,7 @@ DEFINESARM9	:= -D__NDS__ -DARM9
 # Targets
 # -------
 
-OBJS		:= ds_arm7_vram_crt0.o ds_arm7_crt0.o ds_arm7_iwram_crt0.o \
-			   ds_arm9_crt0.o
+OBJS		:= ds_arm7_crt0.o ds_arm9_crt0.o
 
 .PHONY: all clean install
 
@@ -69,16 +68,6 @@ install: all
 
 # Rules
 # -----
-
-ds_arm7_vram_crt0.o: ds_arm7_crt0.s
-	@echo "  AS.7    $@"
-	$(V)$(CC) $(ASFLAGS) $(ARCHARM7) $(INCLUDEFLAGS) $(DEFINESARM7) -DVRAM_OR_IWRAM -c -o $@ $<
-
-# The IWRAM and VRAM crt0s are the same, but it's more intuitive to have two
-# files than to remember that they both use the same file.
-ds_arm7_iwram_crt0.o: ds_arm7_vram_crt0.o
-	@echo "  CP      $@"
-	$(V)$(CP) $< $@
 
 ds_arm7_crt0.o: ds_arm7_crt0.s
 	@echo "  AS.7    $@"

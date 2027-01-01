@@ -113,7 +113,8 @@ SECTIONS
 
     .crt0 :
     {
-        KEEP (*(.crt0))
+        KEEP(*(.crt0))
+        KEEP(*(.crt1.*))
         . = ALIGN(4);
     } >vram :crt0 =0xff
 

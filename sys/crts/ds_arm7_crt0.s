@@ -37,56 +37,12 @@ _start:
     msr     cpsr, r0
     ldr     sp, =__sp_usr   // Set system and user stack
 
-#ifdef VRAM_OR_IWRAM
-
-    // The ARM7 binary must already be in VRAM or WRAM, no need to copy it
-
     // Run the rest of the initialization code in C
-    mov     r0, #0 // Don't load TWL sections
-    ldr     r4, =__libnds_crt0
+
+    ldr     r4, =__libnds_crt1
     bx      r4
 
     // The code should never return here
 
-#else
-
-    // Copy ARM7 binary from LMA to VMA (Main RAM to WRAM)
-
-    ldr     r1, =__arm7_lma__
-    ldr     r2, =__arm7_start__
-    ldr     r3, =__arm7_size__
-    bl      CopyMem
-
-    // Run the rest of the initialization code in C
-
-    mov     r0, #1 // Load TWL sections
-    ldr     r4, =__libnds_crt0
-    bx      r4
-
-    // The code should never return here
-
-// -----------------------------------------------------------------------------
-// Copy memory
-//  r1 = Source Address
-//  r2 = Dest Address
-//  r3 = Length
-// -----------------------------------------------------------------------------
-
-CopyMem:
-
-    mov     r0, #3          // These commands are used in cases where
-    add     r3, r3, r0      // the length is not a multiple of 4,
-    bics    r3, r3, r0      // even though it should be.
-    bxeq    lr              // Length is zero, so exit
-1:
-    ldmia   r1!, {r0}
-    stmia   r2!, {r0}
-    subs    r3, r3, #4
-    bne     1b
-    bx      lr
-
-#endif // VRAM_OR_IWRAM
-
-    .balign 4
     .pool
     .end

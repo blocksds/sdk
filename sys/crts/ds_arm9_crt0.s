@@ -38,8 +38,8 @@ _start:
 
     // Run the rest of the initialization code in C
 
-    ldr     r3, =__libnds_crt0
-    bx      r3
+    ldr     r0, =__libnds_crt1
+    bx      r0
 
     // The code should never return here
 
