@@ -11,4 +11,5 @@ This folder contains examples of how to use the filesystems available on the DS
 - `nitrofs`: It shows how to access files and directories in NitroFS.
 - `nitrofs_cpp`: It shows how to access files and directories in NitroFS using C++.
 - `nitrofs_posix`: It shows how to access files in NitroFS using POSIX functions.
+- `hotswap_dsi_sd`: It shows that the SD of a DSi can be hotswapped while an application is running.
 - `save_data`: It shows how to save data to the SD card and load it back.
